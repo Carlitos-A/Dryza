@@ -1,13 +1,17 @@
 ---
+import { contactHrefForPath } from "../../features/contact/contact";
 import Icon from "../ui/Icon.astro";
+import { services } from "../../features/services/services";
 
-const navItems = [
-	{ href: "/#paneles", label: "Panels" },
-	{ href: "/#revestimientos", label: "Finishes" },
-	{ href: "/#beneficios", label: "Benefits" },
-	{ href: "/contacto", label: "Contact" },
-	{ href: "/#tecnologia", label: "Technology" },
-	{ href: "/#about", label: "About" },
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const current = (href: string) => pathname === href ? "page" : undefined;
+const contactHref = contactHrefForPath(pathname);
+const mainServices = services.filter((service) => service.group !== "specialized");
+
+const secondaryLinks = [
+	{ href: "/about", path: "/about", label: "About" },
+	{ href: "/projects", path: "/projects", label: "Our Work" },
+	{ href: contactHref, path: "/contacto", label: "Contact" },
 ];
 ---
 
@@ -25,33 +29,42 @@ const navItems = [
 		<a href="/" aria-label="Go to Dryza homepage" class="shrink-0">
 			<img
 				src="/icon2.svg"
-				alt="Logo de Dryza"
+				alt="Dryza logo"
 				class="h-14 w-auto sm:h-16 md:h-20 lg:h-25"
 			/>
 		</a>
 
-		<div class="ml-auto hidden items-center gap-8 xl:gap-11 lg:flex">
+		<div class="ml-auto hidden items-center gap-8 xl:flex">
 			<nav
-				class="flex items-center gap-9 text-base font-medium xl:gap-9"
+				class="flex items-center gap-7 text-sm font-medium 2xl:gap-9 2xl:text-base"
 				aria-label="Primary navigation"
 			>
-				{
-					navItems.map((item) => (
-						<a
-							class="relative py-2 text-white/90 transition-colors delay-75 duration-300 ease-out after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-primary-300 after:transition-transform after:delay-75 after:duration-300 after:ease-out hover:text-primary-200 hover:after:scale-x-100 focus-visible:text-primary-200 motion-reduce:delay-0 motion-reduce:transition-none motion-reduce:after:delay-0 motion-reduce:after:transition-none"
-							href={item.href}
-						>
-							{item.label}
-						</a>
-					))
-				}
+				<a href="/" aria-current={current("/")} class="nav-link">Home</a>
+				<div class="group relative">
+					<a href="/#services" class="nav-link inline-flex items-center gap-2" aria-haspopup="true">
+						Services <Icon name="chevron-down" class="size-4 shrink-0 text-primary-300 transition-transform duration-200 group-hover:rotate-180 group-has-[:focus-visible]:rotate-180" />
+					</a>
+					<div class="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100">
+						<ul class="border border-white/15 bg-neutral-900/98 p-2 shadow-xl shadow-neutral-950/30 backdrop-blur-xl" aria-label="Services">
+							{mainServices.map((stage) => (
+								<li><a href={`/services/${stage.key}`} aria-current={current(`/services/${stage.key}`)} class="flex items-baseline gap-3 px-3 py-2.5 text-sm text-white/85 transition-colors hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200 focus-visible:outline-2 focus-visible:outline-primary-200 focus-visible:outline-offset-2">
+									<span aria-hidden="true" class="w-5 shrink-0 text-xs tabular-nums text-primary-300">{stage.number}</span>
+									{stage.label}
+								</a></li>
+							))}
+						</ul>
+					</div>
+				</div>
+				{secondaryLinks.map(({ href, path, label }) => (
+					<a href={href} aria-current={current(path)} class="nav-link">{label}</a>
+				))}
 			</nav>
 
 			<a
-				href="/contacto"
-				class="inline-flex min-h-11 items-center gap-3 border border-white bg-primary/0 px-4 text-sm font-bold text-white/90 shadow-sm transition-[background-color,border-color,box-shadow] hover:text-primary-200 duration-300 ease-out hover:border-primary-500 hover:bg-primary-hover hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-200 motion-reduce:delay-0 motion-reduce:transition-none"
+				href={contactHref}
+				class="project-button"
 			>
-				Quote
+				Start Project
 				<Icon name="arrow-right" class="size-4" />
 			</a>
 		</div>
@@ -60,7 +73,7 @@ const navItems = [
 		    (borde fino, fondo transparente, esquinas rectas). */}
 		<button
 			type="button"
-			class="menu-button ml-auto grid size-11 place-items-center border border-white/70 text-white transition-[background-color,border-color,color] duration-300 ease-out hover:border-primary-500 hover:bg-primary-hover hover:text-primary-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-200 motion-reduce:transition-none lg:hidden"
+			class="menu-button ml-auto grid size-11 place-items-center border border-white/70 text-white transition-[background-color,border-color,color] duration-300 ease-out hover:border-primary-500 hover:bg-primary-hover hover:text-primary-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-200 motion-reduce:transition-none xl:hidden"
 			aria-label="Open navigation menu"
 			aria-controls="mobile-menu"
 			aria-expanded="false"
@@ -76,43 +89,46 @@ const navItems = [
 
 	{/* Panel desplegable: se abre animando su altura (grid 0fr → 1fr) en vez de
 	    aparecer de golpe con `hidden`. */}
-	<div id="mobile-menu" class="mobile-menu" data-mobile-menu>
+	<div id="mobile-menu" class="mobile-menu" data-mobile-menu inert>
 		<div class="mobile-menu-clip">
 			<div
-				class="mx-5 mb-4 overflow-hidden rounded-3xl border border-white/12 bg-neutral-900/95 shadow-2xl shadow-neutral-950/50 backdrop-blur-xl sm:mx-8"
+				class="mx-5 mb-4 max-h-[calc(100svh-6rem)] overflow-y-auto border border-white/12 bg-neutral-900/95 shadow-2xl shadow-neutral-950/50 backdrop-blur-xl sm:mx-8"
 			>
 				<nav
 					class="flex flex-col p-2 text-base font-medium"
 					aria-label="Mobile navigation"
 				>
-					{
-						navItems.map((item, index) => (
-							<a
-								class="menu-item group flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5 text-white/85 transition-[background-color,color] duration-300 ease-out hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200 focus-visible:outline-none motion-reduce:transition-none"
-								style={`--item-delay: ${60 + index * 45}ms;`}
-								href={item.href}
-							>
-								<span class="flex items-center gap-3">
-									<span
-										aria-hidden="true"
-										class="h-4 w-px shrink-0 bg-primary-500/60 transition-[height,background-color] duration-300 ease-out group-hover:h-6 group-hover:bg-primary-300"
-									/>
-									{item.label}
-								</span>
-								<Icon
-									name="arrow-right"
-									class="size-4 shrink-0 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-1 group-hover:opacity-100 motion-reduce:transition-none"
-								/>
-							</a>
-						))
-					}
+					<a href="/" aria-current={current("/")} class="menu-item mobile-link" style="--item-delay: 60ms;">
+						Home
+					</a>
+					<div class="menu-item border-y border-white/10 px-4 py-4" style="--item-delay: 105ms;">
+						<a href="/#services" class="font-semibold text-white hover:text-primary-200 focus-visible:text-primary-200">Services</a>
+						<ul class="mt-2 grid grid-cols-1 text-sm" aria-label="Services">
+							{mainServices.map((stage) => (
+								<li><a href={`/services/${stage.key}`} aria-current={current(`/services/${stage.key}`)} class="flex min-h-11 items-center gap-3 py-2 text-white/85 hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200">
+									<span aria-hidden="true" class="w-5 shrink-0 text-xs tabular-nums text-primary-300">{stage.number}</span>
+									{stage.label}
+								</a></li>
+							))}
+						</ul>
+					</div>
+					{secondaryLinks.map(({ href, path, label }, index) => (
+						<a
+							href={href}
+							aria-current={current(path)}
+							class="menu-item mobile-link"
+							style={`--item-delay: ${150 + index * 45}ms;`}
+						>
+							{label}
+						</a>
+					))}
 
 					<a
-						href="/contacto"
-						class="menu-item mt-2 inline-flex min-h-12 items-center justify-center gap-3 border border-white px-4 text-sm font-bold text-white/90 transition-[background-color,border-color,color] duration-300 ease-out hover:border-primary-500 hover:bg-primary-hover hover:text-primary-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-200 motion-reduce:transition-none"
-						style={`--item-delay: ${60 + navItems.length * 45}ms;`}
+						href={contactHref}
+						class="menu-item project-button mt-2"
+						style={`--item-delay: ${150 + secondaryLinks.length * 45}ms;`}
 					>
-						Quote
+						Start Project
 						<Icon name="arrow-right" class="size-4" />
 					</a>
 				</nav>
@@ -147,7 +163,21 @@ const navItems = [
 		document.documentElement.style.overflow = locked ? "hidden" : "";
 	}
 
-	function setMenu(open: boolean) {
+	const backgroundState = new Map<HTMLElement, boolean>();
+    function setMenu(open: boolean) {
+        const wasOpen = isMenuOpen;
+        if (open && !wasOpen) {
+            for (const child of Array.from(document.body.children)) {
+                if (child instanceof HTMLElement && child !== header && !child.contains(header)) {
+                    backgroundState.set(child, child.inert);
+                    child.inert = true;
+                }
+            }
+        } else if (!open) {
+            backgroundState.forEach((inert, element) => { element.inert = inert; });
+            backgroundState.clear();
+            if (wasOpen && mobileMenu?.contains(document.activeElement)) menuButton?.focus({ preventScroll: true });
+        }
 		isMenuOpen = open;
 
 		menuButton?.setAttribute("aria-expanded", String(open));
@@ -191,7 +221,17 @@ const navItems = [
 		.forEach((link) => link.addEventListener("click", () => setMenu(false)));
 
 	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && isMenuOpen) {
+		if (event.key === "Tab" && isMenuOpen && menuButton && mobileMenu) {
+            const items = [menuButton, ...Array.from(mobileMenu.querySelectorAll<HTMLAnchorElement>("a[href]"))].filter(el => el.getClientRects().length > 0);
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !items.includes(document.activeElement as HTMLButtonElement))) {
+                event.preventDefault(); last?.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !items.includes(document.activeElement as HTMLButtonElement))) {
+                event.preventDefault(); first?.focus();
+            }
+        }
+        if (event.key === "Escape" && isMenuOpen) {
 			setMenu(false);
 			menuButton?.focus();
 		}
@@ -199,7 +239,7 @@ const navItems = [
 
 	// Al pasar a escritorio el panel deja de existir: cerrarlo evita quedarse
 	// con el scroll bloqueado.
-	const desktop = window.matchMedia("(min-width: 1024px)");
+	const desktop = window.matchMedia("(min-width: 1280px)");
 	desktop.addEventListener("change", (event) => {
 		if (event.matches && isMenuOpen) setMenu(false);
 	});
@@ -208,6 +248,91 @@ const navItems = [
 </script>
 
 <style>
+	/* Current-page semantics stay available without a persistent selected style. */
+	a, button {
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	a:focus-visible, button:focus-visible {
+		outline: 2px solid var(--color-primary-200);
+		outline-offset: 4px;
+	}
+
+	.mobile-link {
+		display: block;
+		padding: 0.875rem 1rem;
+		color: var(--color-neutral-200);
+	}
+
+	.mobile-link:hover, .mobile-link:focus-visible {
+		background: var(--color-neutral-800);
+		color: var(--color-primary-200);
+	}
+
+	.project-button {
+		display: inline-flex;
+		min-height: 3rem;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		padding: 0.875rem 1.25rem;
+		border: 1px solid var(--color-cta);
+		border-radius: 0;
+		background: var(--color-cta);
+		color: var(--color-cta-text);
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.25;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: background-color 180ms ease, border-color 180ms ease;
+	}
+
+	@media (hover: hover) {
+		.project-button:hover {
+			background: var(--color-cta-hover);
+			border-color: var(--color-cta-hover);
+		}
+	}
+
+	.project-button:active {
+		background: var(--color-cta-active);
+		border-color: var(--color-cta-active);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-button, .nav-link, .nav-link::after { transition: none; }
+	}
+
+	.nav-link {
+		position: relative;
+		padding-block: 0.5rem;
+		color: rgb(255 255 255 / 0.9);
+		transition: color 0.3s ease;
+	}
+
+	.nav-link::after {
+		content: "";
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--color-primary-300);
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.3s ease;
+	}
+
+	.nav-link:hover,
+	.nav-link:focus-visible {
+		color: var(--color-primary-200);
+	}
+
+	.nav-link:hover::after,
+	.nav-link:focus-visible::after {
+		transform: scaleX(1);
+	}
+
 	/* --- Icono hamburguesa → aspa --- */
 	.menu-icon {
 		display: flex;
@@ -299,7 +424,7 @@ const navItems = [
 	/* En escritorio manda la navegación inline; el panel y el velo no existen.
 	   Se ocultan aquí (y no con `lg:hidden`) porque las reglas de este bloque
 	   tienen más especificidad que las utilidades de Tailwind. */
-	@media (min-width: 1024px) {
+	@media (min-width: 1280px) {
 		.mobile-menu,
 		.menu-overlay {
 			display: none;
