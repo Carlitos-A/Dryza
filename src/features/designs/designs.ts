@@ -1,7 +1,5 @@
 import type { ImageMetadata } from "astro";
-import heroTerrace from "../../assets/images/hero-terrace.png";
-import heroPool from "../../assets/images/hero-pool.png";
-import heroScale from "../../assets/images/test1.jpg";
+import defaultImage from "../../assets/images/default/defaultImage.jpg";
 
 export interface PanelDesign {
 	slug: string;
@@ -112,7 +110,7 @@ const designBackgrounds = import.meta.glob<{ default: ImageMetadata }>(
 
 // Mientras no haya fondo dedicado, se rota entre las fotos existentes del
 // sitio para que cada página arranque con un ambiente distinto.
-const fallbackBackgrounds: ImageMetadata[] = [heroTerrace, heroPool, heroScale];
+const fallbackBackgrounds: ImageMetadata[] = [defaultImage];
 
 export function getDesignBackground(slug: string): ImageMetadata {
 	const match = Object.entries(designBackgrounds).find(([path]) => {

@@ -1,23 +1,26 @@
 ---
-import heroPool from "../../assets/images/hero-pool.png";
-import heroRestaurant from "../../assets/images/hero-terrace.png";
-import escala from "../../assets/images/test1.jpg";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import Icon from "../../shared/ui/Icon.astro";
+import { contact } from "../contact/contact";
+import { services, getServiceImage } from "../services/services";
+import defaultImage from "../../assets/images/default/defaultImage.jpg";
 
-const slides = [
-	{
-		src: escala,
-		alt: "Image placeholder scale test for the hero carousel",
-	},
-	{
-		src: heroPool,
-		alt: "Indoor pool with moisture-resistant walls and ceiling",
-	},
-	{
-		src: heroRestaurant,
-		alt: "Contemporary restaurant with modular ceiling and decorative paneling",
-	},
-];
+const heroSlideImages = import.meta.glob<{ default: ImageMetadata }>(
+	"../../assets/images/hero-slides/*.{png,jpg,jpeg,webp,avif}",
+	{ eager: true },
+);
+
+function getHeroSlideImage(
+	key: (typeof services)[number]["key"],
+): ImageMetadata {
+	const match = Object.entries(heroSlideImages).find(([path]) => {
+		const filename = path.split("/").pop() ?? "";
+		return filename.replace(/\.[^.]+$/, "") === key;
+	});
+
+	return match?.[1].default ?? getServiceImage(key) ?? defaultImage;
+}
 ---
 
 <section
@@ -27,105 +30,125 @@ const slides = [
 	data-hero
 >
 	<div class="absolute inset-0 -z-20" aria-hidden="true">
-		{
-			slides.map((slide, index) => (
-				<img
-					src={slide.src.src}
-					alt={slide.alt}
-					width={slide.src.width}
-					height={slide.src.height}
+		{services.map((service, index) => (
+			<div
+				class="absolute inset-0"
+				data-hero-slide
+				data-active={index === 0 ? "true" : undefined}
+			>
+				<Image
+					src={getHeroSlideImage(service.key)}
+					alt=""
+					widths={[768, 1280, 1600, 1874]}
+					sizes="100vw"
+					formats={["avif", "webp"]}
 					loading={index === 0 ? "eager" : "lazy"}
 					fetchpriority={index === 0 ? "high" : "auto"}
-					class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-1000 ease-out data-[active=true]:opacity-100"
-					data-hero-slide
-					data-active={index === 0 ? "true" : "false"}
+					class="hero-bg h-full w-full object-cover"
 				/>
-			))
-		}
+			</div>
+		))}
 	</div>
 
 	<div
-		class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(12,9,10,0.48)_0%,rgba(12,9,10,0.18)_34%,rgba(12,9,10,0.42)_67%,rgba(12,9,10,0.78)_100%)]"
+		class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(12,9,10,0.78)_0%,rgba(12,9,10,0.76)_38%,rgba(12,9,10,0.78)_60%,rgba(12,9,10,0.85)_78%,var(--color-neutral-950)_100%)]"
 		aria-hidden="true"
-	>
-	</div>
+	></div>
 
 	<div
 		class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-linear-to-b from-transparent to-neutral-950 sm:h-56"
 		aria-hidden="true"
-	>
-	</div>
+	></div>
 
-	<div
-		class="mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-36 lg:px-10 lg:pb-24"
-	>
-		<div class="mx-auto flex max-w-5xl flex-col items-center text-center">
+	<div class="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-10 pt-28 sm:px-8 sm:pb-12 sm:pt-36 lg:px-12">
+		<div class="mx-auto w-full max-w-6xl text-center">
 			<p
-				class="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80 sm:text-sm"
+				class="hero-enter flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80 sm:text-sm"
+				style="--enter-delay: 0ms;"
 			>
-				<span class="h-px w-7 bg-primary-300"></span>
-				Decorative Anti-Moisture Panels
-				<span class="h-px w-7 bg-primary-300"></span>
+				<span class="h-px w-7 bg-primary-300" aria-hidden="true"></span>
+				Metal Framing / Drywall / Finishing
+				<span class="h-px w-7 bg-primary-300" aria-hidden="true"></span>
 			</p>
 
 			<h1
 				id="hero-title"
-				class="text-balance text-4xl font-semibold leading-[1.04] tracking-[-0.035em] drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl"
+				class="hero-enter mt-6 text-balance drop-shadow-sm sm:mt-10"
+				style="--enter-delay: 100ms;"
 			>
-				Beautiful Interiors.<br class="hidden sm:block" />
-				Zero Moisture Problems.
+				<span class="block font-serif text-4xl">Built from</span>
+				<span class="hero-display block font-extrabold uppercase text-primary-300">
+					frame to finish.
+				</span>
 			</h1>
 
 			<p
-				class="mt-6 max-w-2xl text-pretty text-base leading-7 text-white/80 sm:text-lg sm:leading-8 md:text-xl"
+				class="hero-enter mt-6 text-base leading-7 text-white/90 sm:mt-10"
+				style="--enter-delay: 180ms;"
 			>
-				Premium Ceiling Panels That Eliminate Moisture While
-				Transforming Your Space.
+				<span class="mx-auto block max-w-3xl">
+					Based in {contact.location}, we handle metal framing,
+					drywall, and finishing from start to end. We also take care
+					of painting, interior details, and repairs, so one team
+					covers your whole project.
+				</span>
 			</p>
 
-			<a
-				href="/contacto"
-				class="group relative mt-9 inline-flex min-h-13 items-center gap-3 overflow-hidden rounded-full bg-cta pl-7 pr-2.5 py-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-base"
+			<div
+				class="hero-actions hero-enter mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-10 sm:flex-row sm:items-center sm:gap-4"
+				style="--enter-delay: 270ms;"
 			>
-				Get Your Free Quote
-				<span
-					class="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5"
-					aria-hidden="true"
+				<a
+					href="/#services"
+					class="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full border border-white/40 bg-white/5 px-7 py-2.5 text-sm font-semibold tracking-wide text-white backdrop-blur-sm transition duration-300 ease-out hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-base"
 				>
-					<Icon name="arrow-right" class="size-5" />
-				</span>
-			</a>
-		</div>
-	</div>
-
-	<div
-		class="absolute inset-x-0 bottom-6 flex px-5 sm:bottom-8 sm:px-8 lg:px-10"
-	>
-		<div
-			class="flex items-center gap-4"
-			aria-label="Seleccionar imagen del hero"
-		>
-			<span
-				class="text-xs font-semibold tabular-nums text-white/75"
-				data-slide-count>01 / 03</span
-			>
-			<div class="flex gap-2">
-				{
-					slides.map((slide, index) => (
-						<button
-							type="button"
-							class="group grid h-8 w-8 place-items-center"
-							aria-label={`Mostrar imagen ${index + 1}: ${slide.alt}`}
-							aria-current={index === 0 ? "true" : "false"}
-							data-slide-button
-							data-slide-index={index}
-						>
-							<span class="h-0.5 w-full bg-white/35 transition-all group-hover:bg-white/70 group-aria-current:bg-white" />
-						</button>
-					))
-				}
+					View Our Services
+				</a>
+				<a
+					href="/contacto"
+					class="group relative inline-flex min-h-13 items-center justify-center gap-3 overflow-hidden rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-base"
+				>
+					Start your project
+					<span
+						class="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5"
+						aria-hidden="true"
+					>
+						<Icon name="arrow-right" class="size-5" />
+					</span>
+				</a>
 			</div>
 		</div>
+
+		<nav
+			id="service-stages"
+			class="hero-enter mt-8 scroll-mt-28 pt-4 sm:mt-12 sm:px-8 lg:px-12"
+			style="--enter-delay: 360ms;"
+			aria-label="Construction stages"
+		>
+			<ol class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-white/15 pt-5">
+				{services.map((service, index) => (
+					<li>
+						<button
+							type="button"
+							class="group relative flex cursor-pointer items-baseline gap-2.5 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] sm:text-xs"
+							data-hero-tab
+							data-stage-key={service.key}
+							data-active={index === 0 ? "true" : undefined}
+							aria-current={index === 0 ? "true" : undefined}
+						>
+							<span class="hero-tab-number">
+								{service.number}
+							</span>
+							<span>{service.label}</span>
+							<span
+								class="hero-tab-line absolute inset-x-0 bottom-0 h-px"
+								aria-hidden="true"
+							/>
+						</button>
+					</li>
+				))}
+			</ol>
+		</nav>
 	</div>
 </section>
 
@@ -136,47 +159,213 @@ const slides = [
 		const slides = Array.from(
 			hero.querySelectorAll<HTMLElement>("[data-hero-slide]"),
 		);
-		const buttons = Array.from(
-			hero.querySelectorAll<HTMLButtonElement>("[data-slide-button]"),
+		const tabs = Array.from(
+			hero.querySelectorAll<HTMLButtonElement>("[data-hero-tab]"),
 		);
-		const count = hero.querySelector<HTMLElement>("[data-slide-count]");
-		const reduceMotion = window.matchMedia(
+		const reducedMotion = window.matchMedia(
 			"(prefers-reduced-motion: reduce)",
-		).matches;
+		);
+		const slideDuration = 3000;
+
 		let current = 0;
-		let timer: number | undefined;
+		let timer: ReturnType<typeof setInterval> | undefined;
 
-		const showSlide = (next: number) => {
-			current = (next + slides.length) % slides.length;
+		function stop() {
+			if (timer) clearInterval(timer);
+			timer = undefined;
+		}
 
-			slides.forEach((slide, index) => {
-				slide.dataset.active = String(index === current);
+		function activate(index: number) {
+			current = index;
+
+			slides.forEach((slide, i) => {
+				if (i === index) slide.setAttribute("data-active", "true");
+				else slide.removeAttribute("data-active");
 			});
 
-			buttons.forEach((button, index) => {
-				button.setAttribute("aria-current", String(index === current));
+			tabs.forEach((tab, i) => {
+				if (i === index) {
+					tab.setAttribute("data-active", "true");
+					tab.setAttribute("aria-current", "true");
+				} else {
+					tab.removeAttribute("data-active");
+					tab.removeAttribute("aria-current");
+				}
 			});
+		}
 
-			if (count) {
-				count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+		function play() {
+			stop();
+
+			if (reducedMotion.matches || document.hidden || slides.length < 2) {
+				return;
 			}
-		};
 
-		const stopRotation = () => window.clearInterval(timer);
-		const startRotation = () => {
-			if (!reduceMotion && slides.length > 1) {
-				stopRotation();
-				timer = window.setInterval(() => showSlide(current + 1), 3000);
-			}
-		};
+			timer = setInterval(
+				() => activate((current + 1) % slides.length),
+				slideDuration,
+			);
+		}
 
-		buttons.forEach((button) => {
-			button.addEventListener("click", () => {
-				showSlide(Number(button.dataset.slideIndex));
-				startRotation();
+		tabs.forEach((tab, index) => {
+			tab.addEventListener("click", () => {
+				activate(index);
+				play();
 			});
 		});
 
-		startRotation();
+		reducedMotion.addEventListener("change", play);
+		document.addEventListener("visibilitychange", play);
+
+		function selectStageFromHash() {
+			const hash = window.location.hash;
+			if (!hash.startsWith("#service-")) return;
+
+			const key = hash.slice("#service-".length);
+			const index = tabs.findIndex((tab) => tab.dataset.stageKey === key);
+
+			if (index !== -1) {
+				activate(index);
+				play();
+			}
+		}
+
+		window.addEventListener("hashchange", selectStageFromHash);
+		selectStageFromHash();
+		play();
 	}
 </script>
+
+<style>
+	.hero-display {
+		font-size: clamp(2.5rem, 10vw, 4rem);
+		line-height: 1.05;
+	}
+
+	.hero-actions {
+		width: 100%;
+		max-width: 36rem;
+		margin-inline: auto;
+	}
+
+	@media (min-width: 1024px) {
+		.hero-display {
+			font-size: 4.5rem;
+		}
+	}
+
+	@media (min-width: 1280px) {
+		.hero-display {
+			font-size: 6rem;
+		}
+	}
+
+	.hero-enter {
+		animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+		animation-delay: var(--enter-delay, 0ms);
+	}
+
+	@keyframes hero-rise {
+		from {
+			opacity: 0;
+			transform: translateY(1.75rem);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	[data-hero-slide] {
+		opacity: 0;
+		transition: opacity 1.1s ease-in-out;
+	}
+
+	[data-hero-slide][data-active="true"] {
+		opacity: 1;
+	}
+
+	.hero-bg {
+		animation: hero-settle 2.4s ease-out both;
+	}
+
+	@keyframes hero-settle {
+		from {
+			transform: scale(1.06);
+		}
+		to {
+			transform: none;
+		}
+	}
+
+	[data-hero-tab] {
+		background-color: transparent;
+		padding: 0.5rem;
+		color: var(--color-neutral-200);
+		transition: color 0.3s ease-out;
+	}
+
+	[data-hero-tab]:hover {
+		color: rgb(255 255 255 / 0.85);
+	}
+
+	[data-hero-tab]:focus-visible {
+		outline: 2px solid var(--color-primary-200);
+		outline-offset: 4px;
+	}
+
+	.hero-tab-number {
+		color: var(--color-neutral-200);
+		transition: color 0.3s ease-out;
+	}
+
+	[data-hero-tab][data-active="true"] {
+		color: #fff;
+	}
+
+	[data-hero-tab][data-active="true"] .hero-tab-number {
+		color: var(--color-primary-300);
+	}
+
+	.hero-tab-line {
+		background: rgb(255 255 255 / 0.18);
+	}
+
+	.hero-tab-line::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: var(--color-primary-300);
+		transform: scaleX(0);
+		transform-origin: left;
+	}
+
+	[data-hero-tab][data-active="true"] .hero-tab-line::after {
+		animation: hero-tab-progress 3s linear forwards;
+	}
+
+	@keyframes hero-tab-progress {
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-enter,
+		.hero-bg {
+			animation: none;
+		}
+
+		[data-hero-slide] {
+			transition: none;
+		}
+
+		.hero-tab-line::after {
+			animation: none;
+		}
+
+		[data-hero-tab][data-active="true"] .hero-tab-line::after {
+			transform: scaleX(1);
+		}
+	}
+</style>

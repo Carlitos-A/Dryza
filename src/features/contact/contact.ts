@@ -36,3 +36,10 @@ export const emailSubjects = [
 // Mensaje usado cuando el visitante pulsa enviar en un mockup de chat sin
 // escribir nada en el campo de texto libre.
 export const defaultMessage = "Hi Dryza! I'd like to get in touch.";
+
+export function contactHrefForPath(pathname: string): string {
+    const parts = pathname.replace(/\/$/, "").split("/");
+    if (parts[1] === "services" && parts[2]) return `/contacto?service=${encodeURIComponent(parts[2])}`;
+    if (parts[1] === "disenos" && parts[2]) return `/contacto?design=${encodeURIComponent(parts[2])}`;
+    return "/contacto";
+}
