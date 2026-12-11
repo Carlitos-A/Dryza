@@ -47,41 +47,50 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 
 		<div class="who-visual relative min-h-128 sm:min-h-[40rem] lg:min-h-[38rem]" data-who-visual>
 			<div class="who-photo-stack absolute inset-0" role="group" aria-label="Dryza project photos">
-				<figure class="who-print who-print--drywall absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-print>
-					<Image
-						src={drywallImage}
-						alt="Drywall installation in an interior under construction"
-						widths={[480, 768, 1080, 1440]}
-						sizes="(min-width: 1024px) 46vw, 100vw"
-						formats={["avif", "webp"]}
-						loading="lazy"
-						class="who-print-image"
-					/>
-					<figcaption>02 <span>/</span> Drywall</figcaption>
-				</figure>
-				<figure class="who-print who-print--finishing absolute left-0 top-[25%] z-20 w-[69%]" data-who-print>
-					<Image
-						src={finishingImage}
-						alt="Interior finishing work with freshly installed walls"
-						widths={[480, 768, 1080, 1440]}
-						sizes="(min-width: 1024px) 46vw, 100vw"
-						formats={["avif", "webp"]}
-						loading="lazy"
-						class="who-print-image"
-					/>
-					<figcaption>03 <span>/</span> Finishing</figcaption>
-				</figure>
-				<figure class="who-print who-print--framing absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-print>
-					<Image
-						src={framingImage}
-						alt="Metal framing prepared for a commercial interior"
-						widths={[480, 768, 1080, 1440]}
-						sizes="(min-width: 1024px) 46vw, 100vw"
-						formats={["avif", "webp"]}
-						loading="lazy"
-						class="who-print-image"
-					/>
-				</figure>
+				<div class="absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-card>
+					<figure class="who-print who-print--drywall" data-who-print>
+						<Image
+							src={drywallImage}
+							alt="Drywall installation in an interior under construction"
+							widths={[480, 768, 1080, 1440]}
+							sizes="(min-width: 1024px) 46vw, 100vw"
+							formats={["avif", "webp"]}
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<figcaption>02 <span>/</span> Drywall</figcaption>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
+				<div class="absolute left-0 top-[25%] z-20 w-[69%]" data-who-card>
+					<figure class="who-print who-print--finishing" data-who-print>
+						<Image
+							src={finishingImage}
+							alt="Interior finishing work with freshly installed walls"
+							widths={[480, 768, 1080, 1440]}
+							sizes="(min-width: 1024px) 46vw, 100vw"
+							formats={["avif", "webp"]}
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<figcaption>03 <span>/</span> Finishing</figcaption>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
+				<div class="absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-card>
+					<figure class="who-print who-print--framing" data-who-print>
+						<Image
+							src={framingImage}
+							alt="Metal framing prepared for a commercial interior"
+							widths={[480, 768, 1080, 1440]}
+							sizes="(min-width: 1024px) 46vw, 100vw"
+							formats={["avif", "webp"]}
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
 			</div>
 
 
@@ -103,12 +112,11 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 
 	if (section) {
 		const visual = section.querySelector<HTMLElement>("[data-who-visual]");
-		const prints = Array.from(section.querySelectorAll<HTMLElement>("[data-who-print]"));
+		const stack = section.querySelector<HTMLElement>(".who-photo-stack");
+		const cards = section.querySelectorAll<HTMLElement>("[data-who-card]");
 		const titleLines = Array.from(section.querySelectorAll<HTMLElement>("[data-who-title] > span > span"));
 		const copy = Array.from(section.querySelectorAll<HTMLElement>("[data-who-copy]"));
 		const tag = section.querySelector<HTMLElement>("[data-who-tag]");
-		const orbit = section.querySelector<HTMLElement>("[data-who-orbit]");
-		const glow = section.querySelector<HTMLElement>(".who-glow");
 
 		gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
 			const sequence = gsap.timeline({
@@ -120,31 +128,45 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				},
 			});
 
+			// Las cubiertas se abren desde un centro común. Cada foto flota
+			// por separado para que ese movimiento continúe al parar el scroll.
+			if (visual && stack) {
+				const fan = gsap.timeline({
+					scrollTrigger: {
+						trigger: visual,
+						start: "top 98%",
+						end: "bottom top",
+						scrub: 0.55,
+						invalidateOnRefresh: true,
+						toggleClass: "is-floating",
+					},
+				});
+
+				fan.from(stack, { opacity: 0, duration: 0.13, ease: "sine.out" }, 0)
+					.from(cards, {
+						x: (_, card) => (stack.clientWidth - card.offsetWidth) / 2 - card.offsetLeft,
+						y: (_, card) => stack.clientHeight * 0.38 - card.offsetHeight / 2 - card.offsetTop,
+						rotation: (i) => [-13, 11, -5][i],
+						rotationX: -12,
+						scale: 0.84,
+						duration: 0.4,
+						stagger: 0.035,
+						ease: "sine.inOut",
+					}, 0)
+					.fromTo(stack.querySelectorAll(".who-reflection"),
+						{ xPercent: -100 },
+						{ xPercent: 100, duration: 0.25, stagger: 0.06, ease: "sine.inOut" },
+						0.12,
+					)
+					.to(cards, {
+						yPercent: (i) => [-26, -6, -17][i],
+						rotation: (i) => [4, 3, -5][i],
+						duration: 0.53,
+						ease: "sine.inOut",
+					}, 0.47);
+			}
+
 			sequence
-				.fromTo(visual,
-					{ x: 110, y: 90, rotationY: -14, rotationZ: -3, scale: 0.88, transformPerspective: 1200 },
-					{ x: 0, y: 0, rotationY: 0, rotationZ: 0, scale: 1, duration: 0.46, ease: "power2.out" },
-					0,
-				)
-				.to(visual, { y: -42, rotationZ: 1.2, scale: 1.025, duration: 0.54, ease: "none" }, 0.46)
-				.fromTo(prints[0],
-					{ x: 120, y: -100, rotation: 18, scale: 0.78, opacity: 0 },
-					{ x: 0, y: 0, rotation: 8, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.35)" },
-					0.02,
-				)
-				.to(prints[0], { y: -18, rotation: 10, duration: 0.48, ease: "none" }, 0.52)
-				.fromTo(prints[1],
-					{ x: -140, y: 25, rotation: -19, scale: 0.76, opacity: 0 },
-					{ x: 0, y: 0, rotation: -7, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.35)" },
-					0.12,
-				)
-				.to(prints[1], { y: 14, rotation: -9, duration: 0.38, ease: "none" }, 0.62)
-				.fromTo(prints[2],
-					{ x: 130, y: 130, rotation: 15, scale: 0.72, opacity: 0 },
-					{ x: 0, y: 0, rotation: 3, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" },
-					0.22,
-				)
-				.to(prints[2], { y: -8, rotation: 1, duration: 0.28, ease: "none" }, 0.72)
 				.fromTo(titleLines,
 					{ yPercent: 125, rotationX: -32, opacity: 0 },
 					{ yPercent: 0, rotationX: 0, opacity: 1, duration: 0.34, stagger: 0.06, ease: "power3.out" },
@@ -162,14 +184,7 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 					{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.5)" },
 					0.42,
 				)
-				.to(tag, { y: -34, rotation: -2, duration: 0.58, ease: "none" }, 0.42)
-				.fromTo(orbit,
-					{ y: -80, rotation: -70, scale: 0.55, opacity: 0 },
-					{ y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.48, ease: "back.out(1.7)" },
-					0.38,
-				)
-				.to(orbit, { y: 36, rotation: 36, duration: 0.52, ease: "none" }, 0.48)
-				.fromTo(glow, { scale: 0.55, opacity: 0.3 }, { scale: 1.45, opacity: 1, duration: 1, ease: "none" }, 0);
+				.to(tag, { y: -34, rotation: -2, duration: 0.58, ease: "none" }, 0.42);
 		});
 	}
 </script>
@@ -200,10 +215,12 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 	}
 
 	.who-photo-stack {
-		perspective: 1400px;
+		perspective: 1200px;
 	}
 
 	.who-print {
+		position: relative;
+		overflow: hidden;
 		box-sizing: border-box;
 		margin: 0;
 		padding: 0.55rem 0.55rem 2rem;
@@ -218,14 +235,43 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 
 	.who-print--drywall {
 		transform: rotate(8deg);
+		--float-time: 3.4s;
+		--float-phase: -0.6s;
 	}
 
 	.who-print--finishing {
 		transform: rotate(-7deg);
+		--float-time: 3.9s;
+		--float-phase: -4.5s;
 	}
 
 	.who-print--framing {
 		transform: rotate(3deg);
+		--float-time: 3s;
+		--float-phase: -1.8s;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.who-print {
+			animation: float-photo var(--float-time) ease-in-out var(--float-phase) infinite alternate paused;
+		}
+
+		.who-visual.is-floating .who-print {
+			animation-play-state: running;
+		}
+	}
+
+	@keyframes float-photo {
+		from { translate: 0 min(1.5vw, 8px); }
+		to { translate: 0 max(-1.5vw, -8px); }
+	}
+
+	.who-reflection {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		transform: translateX(-100%);
+		background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.2) 48%, transparent 62%);
 	}
 
 	.who-print-image {

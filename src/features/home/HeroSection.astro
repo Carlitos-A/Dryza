@@ -252,14 +252,9 @@ const slides = await Promise.all(
 			{
 				motion: "(prefers-reduced-motion: no-preference)",
 				reduce: "(prefers-reduced-motion: reduce)",
-				mobile: "(max-width: 639px)",
 			},
 			(ctx) => {
-				const { reduce, mobile } = (ctx.conditions ?? {}) as Record<
-					string,
-					boolean
-				>;
-				const zoom = mobile ? 1.06 : 1.12;
+				const reduce = ctx.conditions?.reduce;
 				const ac = new AbortController();
 				const { signal } = ac;
 
@@ -339,25 +334,13 @@ const slides = await Promise.all(
 					gsap.set(prev, { zIndex: 1 });
 					gsap.set(incoming, { zIndex: 2 }); // entra POR ENCIMA: sin dip oscuro
 
-					transition = gsap
-						.timeline()
-						.fromTo(
-							incoming,
-							{ autoAlpha: 0 },
-							{
-								autoAlpha: 1,
-								duration: 1.2,
-								ease: "power2.inOut",
-							},
-							0,
-						)
-						.fromTo(
-							incoming.querySelector("img"),
-							{ scale: zoom },
-							{ scale: 1, duration: 2.6, ease: "power3.out" },
-							0,
-						)
-						.set(prev, { autoAlpha: 0, zIndex: 0 }, 1.2);
+					transition = gsap.timeline()
+						.fromTo(incoming, { autoAlpha: 0 }, {
+							autoAlpha: 1,
+							duration: 0.8,
+							ease: "sine.inOut",
+						})
+						.set(prev, { autoAlpha: 0, zIndex: 0 });
 				};
 
 				// ── Autoplay: la barra ES el timer ─────────────
@@ -460,11 +443,6 @@ const slides = await Promise.all(
 						delay: 0.1,
 					})
 						.from(
-							slides[0].querySelector("img"),
-							{ scale: zoom, duration: 2.8, ease: "power3.out" },
-							0,
-						)
-						.from(
 							intro("eyebrow"),
 							{ opacity: 0, y: 14, duration: 0.9 },
 							0.2,
@@ -501,16 +479,6 @@ const slides = await Promise.all(
 					gsap.set("[data-intro]", { visibility: "visible" });
 
 					// Salida suave al hacer scroll
-					gsap.to(".hero-photos", {
-						scale: 1.12,
-						ease: "none",
-						scrollTrigger: {
-							trigger: hero,
-							start: "top top",
-							end: "bottom top",
-							scrub: true,
-						},
-					});
 					gsap.to(".hero-copy", {
 						y: -60,
 						autoAlpha: 0,
@@ -519,7 +487,7 @@ const slides = await Promise.all(
 							trigger: hero,
 							start: "top top",
 							end: "60% top",
-							scrub: true,
+							scrub: 0.4,
 						},
 					});
 				}

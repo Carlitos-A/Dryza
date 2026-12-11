@@ -47,7 +47,6 @@ const channels: ReadonlyArray<{
 			</p>
 			<h1
 				data-animate
-				style="--reveal-delay: 90ms;"
 				class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl"
 			>
 				Let's talk about your project
@@ -58,7 +57,6 @@ const channels: ReadonlyArray<{
 			    un halo del color de la marca (clase .is-active). */}
 			<div
 				data-animate
-				style="--reveal-delay: 240ms;"
 				class="mx-auto mt-8 flex max-w-2xl flex-wrap items-start justify-center gap-3 sm:gap-8 lg:mt-8"
 				role="tablist"
 				aria-label="Choose how to contact us"
@@ -91,7 +89,6 @@ const channels: ReadonlyArray<{
 			    canal seleccionado. */}
 			<div
 				data-animate
-				style="--reveal-delay: 320ms;"
 				class="mt-6 sm:mt-6"
 			>
 				<div
@@ -181,46 +178,6 @@ const channels: ReadonlyArray<{
 </script>
 
 <style>
-	@keyframes reveal-contact {
-		from {
-			opacity: 0;
-			transform: translateY(2rem);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
-	/* Fallback (sin animaciones ligadas al scroll): el IntersectionObserver
-	   añade `.is-visible` y dispara la entrada escalonada. */
-	[data-animate] {
-		opacity: 0;
-		transform: translateY(2rem);
-		transition:
-			opacity 0.7s ease-out,
-			transform 0.7s ease-out;
-		transition-delay: var(--reveal-delay, 0ms);
-		will-change: opacity, transform;
-	}
-
-	[data-animate].is-visible {
-		opacity: 1;
-		transform: none;
-	}
-
-	/* Navegadores modernos: el despliegue se sincroniza con el scroll. */
-	@supports (animation-timeline: view()) {
-		[data-animate] {
-			opacity: 1;
-			transform: none;
-			transition: none;
-			animation: reveal-contact linear both;
-			animation-timeline: view();
-			animation-range: entry 10% cover 30%;
-		}
-	}
-
 	/* Selector de canales: inactivos atenuados, activo iluminado con halo
 	   del color de la marca (--glow se define inline en cada botón). */
 	.channel-button .channel-icon {
@@ -276,12 +233,6 @@ const channels: ReadonlyArray<{
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		[data-animate] {
-			opacity: 1;
-			transform: none;
-			transition: none;
-			animation: none;
-		}
 
 		.channel-button .channel-icon,
 		.channel-button .channel-label {

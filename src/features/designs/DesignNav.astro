@@ -19,8 +19,7 @@ const links = [
 <nav class="bg-neutral-950 text-white" aria-label="More panel designs">
 	<div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
 		<p
-			data-animate
-			style="--reveal-delay: 0ms;"
+			data-animate="short"
 			class="text-center text-xs font-semibold uppercase tracking-[0.28em] text-primary-300 sm:text-sm"
 		>
 			Keep exploring
@@ -28,11 +27,10 @@ const links = [
 
 		<div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
 			{
-				links.map(({ design, label, direction }, index) => (
+				links.map(({ design, label, direction }) => (
 					<a
 						href={`/disenos/${design.slug}`}
-						data-animate
-						style={`--reveal-delay: ${(index + 1) * 90}ms;`}
+						data-animate="short"
 						class={`design-nav-card group flex items-center gap-5 rounded-3xl border border-white/10 bg-white/5 p-5 transition duration-300 ease-out hover:-translate-y-1 hover:border-primary-500/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300 sm:p-6 ${
 							direction === "next" ? "sm:flex-row-reverse sm:text-right" : ""
 						}`}
@@ -83,51 +81,7 @@ const links = [
 </script>
 
 <style>
-	/* Reveal vertical, igual que la sección de historia. */
-	[data-animate] {
-		opacity: 0;
-		transform: translateY(1.5rem);
-		transition:
-			opacity 0.7s ease-out,
-			transform 0.7s ease-out;
-		transition-delay: var(--reveal-delay, 0ms);
-		will-change: opacity, transform;
-	}
-
-	[data-animate].is-visible {
-		opacity: 1;
-		transform: none;
-	}
-
-	@supports (animation-timeline: view()) {
-		[data-animate] {
-			opacity: 1;
-			transform: none;
-			transition: none;
-			animation: design-nav-reveal linear both;
-			animation-timeline: view();
-			animation-range: entry 10% cover 30%;
-		}
-	}
-
-	@keyframes design-nav-reveal {
-		from {
-			opacity: 0;
-			transform: translateY(1.5rem);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
-		[data-animate] {
-			opacity: 1;
-			transform: none;
-			transition: none;
-			animation: none;
-		}
 
 		.design-nav-card,
 		.design-nav-card :global(svg),

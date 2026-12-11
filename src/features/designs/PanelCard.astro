@@ -27,7 +27,7 @@ const href = `/disenos/${design.slug}`;
 			src={image}
 			alt={`Panel decorativo ${design.name}`}
 			fit="contain"
-			class="panel-art relative z-10 p-5 drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]"
+			class="relative z-10 p-5 drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]"
 		/>
 
 	</div>
@@ -87,37 +87,12 @@ const href = `/disenos/${design.slug}`;
 			transparent 65%
 		);
 		opacity: 0;
-		transform: scale(0.8);
-		transition:
-			opacity 0.5s ease,
-			transform 0.6s var(--ease-out-back);
+		transition: opacity 0.4s ease;
 	}
 
 	.panel-card:hover .panel-glow,
 	.panel-card:focus-visible .panel-glow {
 		opacity: 1;
-		transform: scale(1);
-	}
-
-	/* La lámina se acerca y se inclina apenas, dando sensación de relieve.
-	   `:global` porque la clase viaja como prop hasta <PanelImage />. */
-	.panel-card :global(.panel-art) {
-		transition:
-			transform 0.6s var(--ease-out-back),
-			filter 0.5s ease;
-	}
-
-	.panel-card:hover :global(.panel-art),
-	.panel-card:focus-visible :global(.panel-art) {
-		transform: scale(1.08) rotate(-1.2deg);
-		filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.55)) brightness(1.06);
-	}
-
-
-	.panel-card:hover,
-	.panel-card:focus-visible {
-		opacity: 1;
-		background-position: -50% 0;
 	}
 
 	/* La flecha del CTA avanza junto con el hover. `:global` porque el SVG
@@ -134,18 +109,12 @@ const href = `/disenos/${design.slug}`;
 	@media (prefers-reduced-motion: reduce) {
 		.panel-card,
 		.panel-glow,
-		.panel-card :global(.panel-arrow),
-		.panel-card :global(.panel-art) {
+		.panel-card :global(.panel-arrow) {
 			transition: none;
 		}
 
 		.panel-card:hover,
 		.panel-card:focus-visible {
-			transform: none;
-		}
-
-		.panel-card:hover :global(.panel-art),
-		.panel-card:focus-visible :global(.panel-art) {
 			transform: none;
 		}
 	}

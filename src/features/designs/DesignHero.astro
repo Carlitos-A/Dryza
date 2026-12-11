@@ -111,18 +111,12 @@ const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padSta
 		}
 	}
 
-	/* La foto de fondo entra con un zoom muy suave que se asienta. */
 	.design-hero-bg {
-		animation: design-hero-settle 2.4s ease-out both;
+		animation: design-hero-fade 0.7s ease-out both;
 	}
 
-	@keyframes design-hero-settle {
-		from {
-			transform: scale(1.06);
-		}
-		to {
-			transform: none;
-		}
+	@keyframes design-hero-fade {
+		from { opacity: 0; }
 	}
 
 	/* Halo radial rojo fijo detrás del panel. */
