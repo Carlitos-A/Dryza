@@ -1,0 +1,277 @@
+---
+import { Image } from "astro:assets";
+import framingImage from "../../assets/images/hero-slides/framing.png";
+import drywallImage from "../../assets/images/hero-slides/drywall.png";
+import finishingImage from "../../assets/images/hero-slides/finishing.png";
+---
+
+<section
+	id="who-we-are"
+	aria-labelledby="who-we-are-title"
+	class="who-section relative isolate scroll-mt-20 overflow-hidden bg-neutral-950 text-white sm:scroll-mt-24 lg:scroll-mt-28"
+	data-who-section
+>
+	<div class="who-grid absolute inset-0 -z-20" aria-hidden="true"></div>
+	<div class="who-glow absolute -right-24 top-10 -z-10 size-80 rounded-full" aria-hidden="true"></div>
+
+	<div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-[0.92fr_1.08fr] lg:gap-18 lg:px-12 lg:py-36">
+		<div class="relative z-10">
+			<div class="who-eyebrow flex items-center gap-4" data-who-copy>
+				<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">01 / About Dryza</span>
+				<span class="h-px w-10 bg-white/25"></span>
+			</div>
+
+			<h2
+				id="who-we-are-title"
+				class="mt-7 font-serif text-[clamp(3.8rem,7vw,7rem)] leading-[0.82] tracking-[-0.055em]"
+				data-who-title
+			>
+				<span class="who-title-line block overflow-hidden">
+					<span class="block">Who</span>
+				</span>
+				<span class="who-title-line block overflow-hidden">
+					<span class="block pl-[0.55em]"><em>we</em> are</span>
+				</span>
+			</h2>
+
+			<div class="mt-9 max-w-xl" data-who-copy>
+				<p class="who-lead text-balance font-serif text-[clamp(1.65rem,3vw,2.35rem)] leading-[1.12] text-primary-300">
+					We turn structure into <span>finished spaces</span> with precision.
+				</p>
+				<p class="mt-5 max-w-lg text-base leading-7 text-white/30 sm:text-lg">
+					Dryza Panels LLC delivers quality from the first frame to the final detail — for residential, commercial and government projects throughout Georgia and South Carolina.
+				</p>
+			</div>
+
+		</div>
+
+		<div class="who-visual relative min-h-128 sm:min-h-[40rem] lg:min-h-[38rem]" data-who-visual>
+			<div class="who-photo-stack absolute inset-0" role="group" aria-label="Dryza project photos">
+				<figure class="who-print who-print--drywall absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-print>
+					<Image
+						src={drywallImage}
+						alt="Drywall installation in an interior under construction"
+						widths={[480, 768, 1080, 1440]}
+						sizes="(min-width: 1024px) 46vw, 100vw"
+						formats={["avif", "webp"]}
+						loading="lazy"
+						class="who-print-image"
+					/>
+					<figcaption>02 <span>/</span> Drywall</figcaption>
+				</figure>
+				<figure class="who-print who-print--finishing absolute left-0 top-[25%] z-20 w-[69%]" data-who-print>
+					<Image
+						src={finishingImage}
+						alt="Interior finishing work with freshly installed walls"
+						widths={[480, 768, 1080, 1440]}
+						sizes="(min-width: 1024px) 46vw, 100vw"
+						formats={["avif", "webp"]}
+						loading="lazy"
+						class="who-print-image"
+					/>
+					<figcaption>03 <span>/</span> Finishing</figcaption>
+				</figure>
+				<figure class="who-print who-print--framing absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-print>
+					<Image
+						src={framingImage}
+						alt="Metal framing prepared for a commercial interior"
+						widths={[480, 768, 1080, 1440]}
+						sizes="(min-width: 1024px) 46vw, 100vw"
+						formats={["avif", "webp"]}
+						loading="lazy"
+						class="who-print-image"
+					/>
+				</figure>
+			</div>
+
+
+			<div class="who-tag absolute bottom-8 right-[-0.25rem] z-30 border border-white/15 bg-neutral-950/90 px-5 py-4 backdrop-blur-md sm:right-[-1.5rem]" data-who-tag>
+				<span class="block text-[0.58rem] font-bold uppercase tracking-[0.28em] text-primary-300">Our scope</span>
+				<span class="mt-2 block max-w-40 font-serif text-lg leading-tight text-white">Frame. Drywall. Finish.</span>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	const section = document.querySelector<HTMLElement>("[data-who-section]");
+
+	if (section) {
+		const visual = section.querySelector<HTMLElement>("[data-who-visual]");
+		const prints = Array.from(section.querySelectorAll<HTMLElement>("[data-who-print]"));
+		const titleLines = Array.from(section.querySelectorAll<HTMLElement>("[data-who-title] > span > span"));
+		const copy = Array.from(section.querySelectorAll<HTMLElement>("[data-who-copy]"));
+		const tag = section.querySelector<HTMLElement>("[data-who-tag]");
+		const orbit = section.querySelector<HTMLElement>("[data-who-orbit]");
+		const glow = section.querySelector<HTMLElement>(".who-glow");
+
+		gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+			const sequence = gsap.timeline({
+				scrollTrigger: {
+					trigger: section,
+					start: "top 90%",
+					end: "bottom 10%",
+					scrub: 0.8,
+				},
+			});
+
+			sequence
+				.fromTo(visual,
+					{ x: 110, y: 90, rotationY: -14, rotationZ: -3, scale: 0.88, transformPerspective: 1200 },
+					{ x: 0, y: 0, rotationY: 0, rotationZ: 0, scale: 1, duration: 0.46, ease: "power2.out" },
+					0,
+				)
+				.to(visual, { y: -42, rotationZ: 1.2, scale: 1.025, duration: 0.54, ease: "none" }, 0.46)
+				.fromTo(prints[0],
+					{ x: 120, y: -100, rotation: 18, scale: 0.78, opacity: 0 },
+					{ x: 0, y: 0, rotation: 8, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.35)" },
+					0.02,
+				)
+				.to(prints[0], { y: -18, rotation: 10, duration: 0.48, ease: "none" }, 0.52)
+				.fromTo(prints[1],
+					{ x: -140, y: 25, rotation: -19, scale: 0.76, opacity: 0 },
+					{ x: 0, y: 0, rotation: -7, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.35)" },
+					0.12,
+				)
+				.to(prints[1], { y: 14, rotation: -9, duration: 0.38, ease: "none" }, 0.62)
+				.fromTo(prints[2],
+					{ x: 130, y: 130, rotation: 15, scale: 0.72, opacity: 0 },
+					{ x: 0, y: 0, rotation: 3, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" },
+					0.22,
+				)
+				.to(prints[2], { y: -8, rotation: 1, duration: 0.28, ease: "none" }, 0.72)
+				.fromTo(titleLines,
+					{ yPercent: 125, rotationX: -32, opacity: 0 },
+					{ yPercent: 0, rotationX: 0, opacity: 1, duration: 0.34, stagger: 0.06, ease: "power3.out" },
+					0.08,
+				)
+				.to(titleLines, { y: -22, duration: 0.6, ease: "none" }, 0.4)
+				.fromTo(copy,
+					{ y: 54, opacity: 0 },
+					{ y: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: "power2.out" },
+					0.2,
+				)
+				.to(copy, { y: -18, duration: 0.4, ease: "none" }, 0.6)
+				.fromTo(tag,
+					{ x: 72, y: 64, rotation: 8, scale: 0.78, opacity: 0 },
+					{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.5)" },
+					0.42,
+				)
+				.to(tag, { y: -34, rotation: -2, duration: 0.58, ease: "none" }, 0.42)
+				.fromTo(orbit,
+					{ y: -80, rotation: -70, scale: 0.55, opacity: 0 },
+					{ y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.48, ease: "back.out(1.7)" },
+					0.38,
+				)
+				.to(orbit, { y: 36, rotation: 36, duration: 0.52, ease: "none" }, 0.48)
+				.fromTo(glow, { scale: 0.55, opacity: 0.3 }, { scale: 1.45, opacity: 1, duration: 1, ease: "none" }, 0);
+		});
+	}
+</script>
+
+<style>
+	.who-section {
+		background:
+			radial-gradient(circle at 78% 38%, rgba(186, 17, 52, 0.09), transparent 22rem),
+			#0a0a0c;
+	}
+
+	.who-grid {
+		opacity: 0.32;
+		background-image:
+			linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+		background-size: 4.5rem 4.5rem;
+		mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+	}
+
+	.who-glow {
+		background: rgba(186, 17, 52, 0.16);
+		filter: blur(90px);
+	}
+
+	.who-title-line {
+		line-height: 0.82;
+	}
+
+	.who-photo-stack {
+		perspective: 1400px;
+	}
+
+	.who-print {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0.55rem 0.55rem 2rem;
+		border: 1px solid rgba(255, 255, 255, 0.72);
+		background: #f3f0e9;
+		box-shadow:
+			0 2px 3px rgba(0, 0, 0, 0.2),
+			0 14px 28px rgba(0, 0, 0, 0.28),
+			0 32px 64px rgba(0, 0, 0, 0.24);
+		transform-origin: center;
+	}
+
+	.who-print--drywall {
+		transform: rotate(8deg);
+	}
+
+	.who-print--finishing {
+		transform: rotate(-7deg);
+	}
+
+	.who-print--framing {
+		transform: rotate(3deg);
+	}
+
+	.who-print-image {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.who-print figcaption {
+		position: absolute;
+		bottom: 0.58rem;
+		left: 0.65rem;
+		color: rgba(26, 25, 24, 0.72);
+		font-size: 0.55rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.who-print figcaption span {
+		padding-inline: 0.25rem;
+		color: #ba1134;
+	}
+
+	.who-orbit::after {
+		content: "";
+		position: absolute;
+		inset: -0.45rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 9999px;
+	}
+
+	@media (max-width: 639px) {
+		.who-grid {
+			background-size: 3.25rem 3.25rem;
+		}
+
+		.who-visual {
+			margin-inline: -0.25rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.who-orbit {
+			animation: none;
+		}
+	}
+</style>
