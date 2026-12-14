@@ -1,0 +1,69 @@
+---
+import { contactHrefForPath } from "../contact/contact";
+import Icon from "../../shared/ui/Icon.astro";
+import area from "./area.json";
+import { frames, markers, ratio } from "./coverage";
+import "./area.css";
+
+const title = area.title.split(" to ");
+---
+
+<section id="service-area" aria-labelledby="area-title">
+	<dryza-area data-frames={JSON.stringify(frames)}>
+		<div class="area-stage">
+			<div class="area-layout">
+				<div class="area-intro">
+					<p class="area-label">{area.label}</p>
+					<h2 id="area-title">{title[0]} <em>to {title[1]}</em></h2>
+					<p class="area-support">{area.support}</p>
+				</div>
+
+				<div class="area-figure">
+					<p class="sr-only">{area.description}</p>
+					<div class="area-map" aria-hidden="true">
+						<div class="area-tiles"></div>
+						<div class="area-plot" style={`--ratio:${ratio}`}>
+							<img class="area-static" src="/augusta.svg" loading="lazy" decoding="async" alt="" />
+							{markers.map(({ name, point, position: [x,y], band, side, population }) => (
+								<div class="area-point" data-point={point.join(",")} data-side={side} data-band={band}
+									data-major={population >= 15000 || undefined}
+									style={`--x:${100*x}%;--y:${100*y}%`}>
+									<div class="area-pin"><span>{name}</span></div>
+								</div>
+							))}
+						</div>
+					</div>
+					<small class="area-credit">
+						<a href="https://openfreemap.org/">OpenFreeMap</a>
+						<a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
+						Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+						· <a href="https://www.geonames.org/">GeoNames</a>
+					</small>
+				</div>
+
+				<div class="area-time" aria-hidden="true">
+					<div class="area-readout">
+						<Icon name="clock" class="area-clock" />
+						<span>2:00</span> <small>h</small>
+					</div>
+					<ol>
+						{area.ranges.map(({ label }, i) => (
+							<li style={`--shade:var(--color-primary-${[500,400,300,200][i]})`}>
+								<div><span></span></div>{label}
+							</li>
+						))}
+					</ol>
+				</div>
+
+				<div class="area-closing">
+					<p>{area.closing}</p>
+					<div class="area-entrance">
+						<a class="cta" href={contactHrefForPath(Astro.url.pathname)}>
+							<span class="pill">{area.contact} <Icon name="arrow-right" class="size-7" /></span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</dryza-area>
+</section>
