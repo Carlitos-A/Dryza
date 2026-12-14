@@ -5,7 +5,6 @@ import IMessageMockup from "./IMessageMockup.astro";
 import InstagramMockup from "./InstagramMockup.astro";
 import WhatsAppMockup from "./WhatsAppMockup.astro";
 import type { IconName } from "../../shared/ui/icons";
-import { contact } from "./contact";
 
 // Canales del selector. El primero (iMessage) es el activo por defecto.
 // `glow` es el token de color que alimenta el halo del icono seleccionado
@@ -40,23 +39,21 @@ const channels: ReadonlyArray<{
 	>
 		<div class="mx-auto max-w-3xl text-center">
 			<p
-				data-animate
 				class="text-xs font-semibold uppercase tracking-[0.28em] text-primary-300 sm:text-sm"
 			>
 				Contact
 			</p>
 			<h1
-				data-animate
 				class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl"
 			>
 				Let's talk about your project
 			</h1>
+		</div>
 
 		<div data-channels>
 			{/* Selector de canal: 4 iconos estilo app. El activo se ilumina con
 			    un halo del color de la marca (clase .is-active). */}
 			<div
-				data-animate
 				class="mx-auto mt-8 flex max-w-2xl flex-wrap items-start justify-center gap-3 sm:gap-8 lg:mt-8"
 				role="tablist"
 				aria-label="Choose how to contact us"
@@ -88,7 +85,6 @@ const channels: ReadonlyArray<{
 			{/* Mockups: todos viven en el DOM; el script muestra solo el del
 			    canal seleccionado. */}
 			<div
-				data-animate
 				class="mt-6 sm:mt-6"
 			>
 				<div
@@ -171,10 +167,6 @@ const channels: ReadonlyArray<{
 			});
 		});
 	}
-</script>
-
-<script>
-	import "../../shared/ui/revealOnScroll";
 </script>
 
 <style>
