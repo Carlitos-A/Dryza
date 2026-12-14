@@ -17,6 +17,29 @@ systems, product collections, and installation solutions.
   rutas dinámicas generadas por colección).
 - **Contacto** — formulario de contacto.
 
+## Detalle de servicios
+
+Astro genera `/services/[slug]/` desde `src/features/services/services.ts`.
+La plantilla está en `src/pages/services/[slug].astro`. El componente
+`ServiceGallery.astro`, su lógica y los estilos viven en `src/features/services/`.
+
+1. Duplica una entrada en `services.ts`. Asigna un `slug` único para la URL, una
+   `key` única para las imágenes y el número que se mostrará en el menú.
+2. Actualiza los textos en inglés, el alcance, los pasos, la descripción SEO
+   y las preguntas frecuentes opcionales. En `related` usa las claves de otros
+   servicios. Los textos marcados con `REVISAR CON DRYZA` requieren confirmación.
+3. Añade las fotos en `src/assets/images/service-gallery/<key>/`. Se ordenan
+   de mayor a menor por número de archivo, por ejemplo `10.jpg`, `2.jpg`,
+   `1.jpg`. Usa `photoAlts` para describir cada foto por nombre de archivo.
+   Puedes añadir una portada en `src/assets/images/hero-slides/<key>.jpg`.
+   En su ausencia se usa la primera foto disponible o la imagen predeterminada.
+4. Comprueba la página con `pnpm dev`. Para actualizar el sitio estático,
+   vuelve a compilar con `pnpm build` y publica la carpeta `dist/`.
+
+Define `SITE_URL` en el entorno de compilación con la URL pública completa
+para generar enlaces canónicos y vistas previas con URL absoluta. En Vercel
+también se admite `VERCEL_PROJECT_PRODUCTION_URL` como alternativa.
+
 ## Tecnologías
 
 - **Astro** — sitio estático de marketing: entrega HTML con cero JS por

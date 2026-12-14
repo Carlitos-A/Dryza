@@ -1,0 +1,163 @@
+---
+import { Image } from "astro:assets";
+import { getHeroSlideImage, getServiceImages, serviceHref, services } from "./services";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section id="services" aria-labelledby="services-title" class="bg-[#0a0a0c] text-white">
+	<div class="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-8 lg:px-12 lg:pb-32">
+		<div class="flex items-center gap-4 border-t border-white/15 pt-8">
+			<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">[What we do]</span>
+			<span class="h-px w-10 bg-white/25"></span>
+		</div>
+		<h2 id="services-title" class="mb-10 mt-6 font-serif text-[clamp(3.8rem,7vw,7rem)] leading-none tracking-[-0.055em]">
+			{title}
+		</h2>
+
+		<dryza-services class="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
+			{services.map((service) => {
+				const { key, label, summary } = service;
+				const previews = getServiceImages(key).slice(0, 2).map(photo => photo.src);
+				if (!previews.length) previews.push(getHeroSlideImage(key));
+				return (
+					<a
+						href={serviceHref(service)}
+						aria-label={label}
+						aria-describedby={`description-${key}`}
+						class="service-card relative block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
+					>
+						<div class="panel absolute inset-0">
+							<div class:list={["grid min-h-0 gap-0.5", previews.length === 2 && "grid-cols-2"]}>
+								{previews.map(image => (
+									<Image src={image} alt="" width={400} height={400} fit="cover" class="h-full min-h-0 w-full object-cover" />
+								))}
+							</div>
+							<div class="copy">
+								<h3 class="font-serif text-primary-300">{label}</h3>
+								<p id={`description-${key}`} class="text-neutral-100">{summary}</p>
+							</div>
+						</div>
+						<div class="cover absolute inset-0 bg-neutral-900" aria-hidden="true">
+							<Image
+								src={getHeroSlideImage(key)}
+								alt=""
+								width={800}
+								height={800}
+								widths={[200, 400, 600, 800]}
+								sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, 50vw"
+								fit="cover"
+								class="h-full w-full object-cover"
+							/>
+							<span class="absolute inset-0 flex items-end font-serif text-white">{label}</span>
+						</div>
+					</a>
+				);
+			})}
+		</dryza-services>
+	</div>
+</section>
+
+<script>
+	import { gsap } from "gsap";
+
+	function cardTimeline(card: HTMLAnchorElement, reduced: boolean) {
+		const cover = card.querySelector(".cover");
+		const images = card.querySelectorAll(".panel img");
+		const copy = card.querySelectorAll("h3, p");
+		const tl = gsap.timeline({ paused: true, defaults: { overwrite: "auto" } });
+
+		if (reduced) {
+			return tl.to(cover, { autoAlpha: 0, duration: 0.2 }, 0)
+				.to([...images, ...copy], { autoAlpha: 1, duration: 0.2 }, 0);
+		}
+
+		return tl.to(cover, { yPercent: -100, duration: 0.6, ease: "power3.inOut" })
+			.fromTo(images, { y: 14 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.35, ease: "power2.out" }, "-=0.35")
+			.fromTo(copy, { y: 10 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.28, ease: "power2.out" }, "-=0.32");
+	}
+
+	function bindCards(grid: HTMLElement, reduced: boolean) {
+		const controller = new AbortController();
+		const { signal } = controller;
+		for (const card of grid.querySelectorAll("a")) {
+			const tl = cardTimeline(card, reduced);
+			const open = () => tl.play();
+			const close = () => tl.reverse();
+			card.addEventListener("mouseenter", open, { signal });
+			card.addEventListener("mouseleave", close, { signal });
+			card.addEventListener("focusin", open, { signal });
+			card.addEventListener("focusout", close, { signal });
+		}
+		return () => controller.abort();
+	}
+
+	class DryzaServices extends HTMLElement {
+		private ctx?: gsap.Context;
+
+		connectedCallback() {
+			this.ctx = gsap.context(() => {
+				gsap.matchMedia().add("(hover: hover) and (pointer: fine)", () =>
+					bindCards(this, matchMedia("(prefers-reduced-motion: reduce)").matches)
+				);
+			}, this.closest("section") ?? this);
+		}
+
+		disconnectedCallback() {
+			this.ctx?.revert();
+		}
+	}
+
+	customElements.define("dryza-services", DryzaServices);
+</script>
+
+<style>
+	.service-card {
+		container-type: inline-size;
+	}
+
+	.cover span {
+		padding: 7%;
+		background: linear-gradient(transparent 44%, rgb(0 0 0 / 0.76));
+		font-size: clamp(1.1rem, 8cqi, 2rem);
+		letter-spacing: -0.025em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.panel {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) minmax(42%, auto);
+	}
+
+	.panel img, .panel h3, .panel p {
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	.copy {
+		align-content: center;
+		padding: 6%;
+	}
+
+	.copy h3 {
+		font-size: clamp(0.95rem, 7.5cqi, 2rem);
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+	}
+
+	.copy p {
+		margin-top: 3cqi;
+		font-size: clamp(0.75rem, 4.25cqi, 1.125rem);
+		line-height: 1.35;
+	}
+
+	@container (width < 230px) {
+		.copy { padding: 5%; }
+		.copy p { line-height: 1.18; }
+	}
+</style>

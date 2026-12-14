@@ -1,0 +1,149 @@
+---
+import { Image, getImage } from "astro:assets";
+import MainLayout from "../../layouts/MainLayout.astro";
+import PageClosing from "../../features/home/PageClosing.astro";
+import { contact } from "../../features/contact/contact";
+import Icon from "../../shared/ui/Icon.astro";
+import ServiceGallery from "../../features/services/ServiceGallery.astro";
+import {
+	services, getHeroSlideImage, getServiceImages, serviceHref, type Service,
+} from "../../features/services/services";
+import "../../features/services/detail.css";
+
+export function getStaticPaths() {
+	return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const { label, key, faq } = service;
+const cover = getHeroSlideImage(key);
+const preview = await getImage({ src: cover, width: 1200, height: 630, fit: "cover", format: "jpg" });
+const photos = getServiceImages(key).map(({ src, filename }, index) => ({
+	src, alt: service.photoAlts?.[filename] ?? `${label} project photo ${index + 1}`,
+}));
+const lastSpace = label.lastIndexOf(" ");
+const related = service.related
+	.map(key => services.find(item => item.key === key))
+	.filter((item): item is Service => !!item && item.key !== key);
+---
+
+<MainLayout title={`${label} in Augusta, GA | Dryza`} description={service.seo} image={preview.src} service={label}>
+	<main class="service-detail">
+		<section class="service-hero" aria-labelledby="service-title">
+			<Image src={cover} alt={service.imageAlt} widths={[768, 1280, 1600, 1874]} sizes="100vw"
+				format="webp" loading="eager" fetchpriority="high" class="hero-image" />
+			<div class="detail-wrap">
+				<a class="back-link" href="/#services">
+					<Icon name="arrow-right" class="size-5 rotate-180" /> All services
+				</a>
+				<div class="hero-info">
+					<p class="detail-label">[Service {service.number}] <span>{contact.location}</span></p>
+					<h1 id="service-title">
+						{lastSpace > 0 ? <>{label.slice(0, lastSpace + 1)}<em>{label.slice(lastSpace + 1)}</em></> : label}
+					</h1>
+					<p class="summary">{service.summary}</p>
+				</div>
+				<div class="hero-links">
+					<a href="#estimate" class="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:text-base">
+						Get a free estimate
+						<span class="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5">
+							<Icon name="arrow-right" class="size-5" />
+						</span>
+					</a>
+					{photos.length > 0 && (
+						<a class="gallery-link" href="#work">
+							<span class="peek-prints">
+								{photos.slice(0, 2).map(({ src }) => (
+									<Image src={src} width={120} height={144} fit="cover" alt="" />
+								))}
+							</span>
+							View gallery <Icon name="arrow-right" class="size-5 rotate-90 text-primary-300" />
+						</a>
+					)}
+				</div>
+			</div>
+		</section>
+
+		<section id={photos.length ? undefined : "work"} class="detail-wrap detail-block overview" aria-labelledby="overview-title" data-enter>
+			<div>
+				<p class="detail-label">[Overview]</p>
+				<h2 id="overview-title">{service.benefit}</h2>
+				<p class="detail-body">{service.description}</p>
+			</div>
+			<div>
+				<h3 class="font-serif text-3xl tracking-tight text-primary-200">What’s included</h3>
+				<ul>
+					{service.scope.map(item => (
+						<li><Icon name="check" class="size-5 shrink-0 text-primary-300" />{item}</li>
+					))}
+				</ul>
+			</div>
+		</section>
+
+		{photos.length > 0 && <ServiceGallery photos={photos} label={label} />}
+
+		<section class="detail-wrap detail-block process" aria-labelledby="steps-title" data-enter>
+			<p class="detail-label">[Our process]</p>
+			<h2 id="steps-title">How it <em>works.</em></h2>
+			<ol>
+				{service.steps.map(([title, copy], i) => (
+					<li>
+						<span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+						<h3>{title}</h3>
+						<p class="detail-body">{copy}</p>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		{faq && faq.length > 0 && (
+			<section class="detail-wrap detail-block questions" aria-labelledby="faq-title" data-enter>
+				<div>
+					<p class="detail-label">[FAQ]</p>
+					<h2 id="faq-title">Common <em>questions.</em></h2>
+				</div>
+				<div>
+					{faq.map(([question, answer]) => (
+						<details name="service-faq">
+							<summary>{question}<Icon name="chevron-down" class="size-5 shrink-0 text-primary-300" /></summary>
+							<p class="detail-body">{answer}</p>
+						</details>
+					))}
+				</div>
+			</section>
+		)}
+
+		{related.length > 0 && (
+			<section class="detail-wrap detail-block related" aria-labelledby="related-title" data-enter>
+				<h2 id="related-title">Related <em>services.</em></h2>
+				<div>
+					{related.map(item => (
+						<a href={serviceHref(item)}>
+							<Image src={getHeroSlideImage(item.key)} alt="" widths={[480, 800, 1200]}
+								sizes="(min-width: 768px) 50vw, 100vw" format="webp" loading="lazy" />
+							<span>{item.label}<Icon name="arrow-right" class="size-7 shrink-0 -rotate-45" /></span>
+						</a>
+					))}
+				</div>
+			</section>
+		)}
+		<PageClosing service={label} />
+	</main>
+</MainLayout>
+
+<script>
+	import { gsap, ScrollTrigger } from "../../shared/ui/scrollMotion";
+
+	gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+		for (const element of document.querySelectorAll("[data-enter]")) {
+			gsap.from(element, {
+				opacity: 0, y: 16, duration: 0.7, ease: "power2.out",
+				scrollTrigger: { trigger: element, start: "top 92%", once: true },
+			});
+		}
+	});
+	for (const item of document.querySelectorAll(".questions details")) {
+		item.addEventListener("toggle", () => ScrollTrigger.refresh());
+	}
+</script>

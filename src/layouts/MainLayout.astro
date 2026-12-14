@@ -7,12 +7,19 @@ import "../styles/global.css";
 interface Props {
 	title?: string;
 	description?: string;
+	image?: string;
+	service?: string;
 }
 
 const {
 	title = "Dryza | Anti-Moisture Ceiling & Wall Panels",
 	description = "Dryza decorative anti-moisture panels eliminate wall and ceiling humidity, prevent stains and odors, and install in under 24 hours with no demolition. Thermal and acoustic insulation included.",
+	image,
+	service,
 } = Astro.props;
+
+const resolveUrl = (path: string) => Astro.site ? new URL(path, Astro.site).href : path;
+const preview = image && resolveUrl(image);
 
 // Datos estructurados para buscadores: quién es Dryza y qué es este sitio.
 // Google usa esto para entender la marca; no garantiza rich results por sí solo.
@@ -23,14 +30,24 @@ const jsonLd = {
 			"@type": "Organization",
 			name: "Dryza",
 			url: Astro.site?.href,
-			logo: new URL("/logo-dryza.svg", Astro.site ?? Astro.url.origin).href,
-			description,
+			logo: resolveUrl("/logo-dryza.svg"),
+			"@id": resolveUrl("/#dryza"),
 		},
 		{
 			"@type": "WebSite",
 			name: "Dryza",
-			url: Astro.site?.href ?? Astro.url.origin,
+			url: Astro.site?.href,
 		},
+		...(service ? [{
+			"@type": "Service",
+			name: service,
+			serviceType: service,
+			description,
+			image: preview,
+			url: resolveUrl(Astro.url.pathname),
+			provider: { "@id": resolveUrl("/#dryza") },
+			areaServed: ["Georgia", "South Carolina"],
+		}] : []),
 	],
 };
 ---
@@ -60,7 +77,8 @@ const jsonLd = {
 
 		{Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
 
-		<meta property="og:image" content="/og-image.jpg" />
+		{preview && <meta property="og:image" content={preview} />}
+		{preview && <meta name="twitter:image" content={preview} />}
 
 		<meta name="twitter:card" content="summary_large_image" />
 
@@ -70,7 +88,7 @@ const jsonLd = {
 
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
 		<script is:inline>document.documentElement.classList.add("js");</script>
 	</head>
 

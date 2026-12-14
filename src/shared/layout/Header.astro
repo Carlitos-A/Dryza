@@ -1,16 +1,16 @@
 ---
 import { contactHrefForPath } from "../../features/contact/contact";
 import Icon from "../ui/Icon.astro";
-import { services } from "../../features/services/services";
+import { services, serviceHref } from "../../features/services/services";
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
-const current = (href: string) => pathname === href ? "page" : undefined;
-const contactHref = contactHrefForPath(pathname);
-const mainServices = services.filter((service) => service.group !== "specialized");
+const current = (href: string) => pathname === (href.replace(/\/$/, "") || "/") ? "page" : undefined;
+const isService = pathname.startsWith("/services/");
+const contactHref = isService ? "#estimate" : contactHrefForPath(pathname);
 
 const secondaryLinks = [
 	{ href: "/#who-we-are", path: "/#who-we-are", label: "About" },
-	{ href: "/projects", path: "/projects", label: "Our Work" },
+	{ href: isService ? "#work" : "/#services", path: "#work", label: "Our Work" },
 	{ href: contactHref, path: "/contacto", label: "Contact" },
 ];
 ---
@@ -46,8 +46,8 @@ const secondaryLinks = [
 					</a>
 					<div class="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100">
 						<ul class="border border-white/15 bg-neutral-900/98 p-2 shadow-xl shadow-neutral-950/30 backdrop-blur-xl" aria-label="Services">
-							{mainServices.map((stage) => (
-								<li><a href={`/services/${stage.key}`} aria-current={current(`/services/${stage.key}`)} class="flex items-baseline gap-3 px-3 py-2.5 text-sm text-white/85 transition-colors hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200 focus-visible:outline-2 focus-visible:outline-primary-200 focus-visible:outline-offset-2">
+							{services.map((stage) => (
+								<li><a href={serviceHref(stage)} aria-current={current(serviceHref(stage))} class="flex items-baseline gap-3 px-3 py-3 text-sm text-white/85 transition-colors hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200 focus-visible:outline-2 focus-visible:outline-primary-200 focus-visible:outline-offset-2">
 									<span aria-hidden="true" class="w-5 shrink-0 text-xs tabular-nums text-primary-300">{stage.number}</span>
 									{stage.label}
 								</a></li>
@@ -102,10 +102,10 @@ const secondaryLinks = [
 						Home
 					</a>
 					<div class="menu-item border-y border-white/10 px-4 py-4" style="--item-delay: 105ms;">
-						<a href="/#services" class="font-semibold text-white hover:text-primary-200 focus-visible:text-primary-200">Services</a>
+						<a href="/#services" class="flex min-h-11 items-center font-semibold text-white hover:text-primary-200 focus-visible:text-primary-200">Services</a>
 						<ul class="mt-2 grid grid-cols-1 text-sm" aria-label="Services">
-							{mainServices.map((stage) => (
-								<li><a href={`/services/${stage.key}`} aria-current={current(`/services/${stage.key}`)} class="flex min-h-11 items-center gap-3 py-2 text-white/85 hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200">
+							{services.map((stage) => (
+								<li><a href={serviceHref(stage)} aria-current={current(serviceHref(stage))} class="flex min-h-11 items-center gap-3 py-2 text-white/85 hover:bg-white/8 hover:text-primary-200 focus-visible:bg-white/8 focus-visible:text-primary-200">
 									<span aria-hidden="true" class="w-5 shrink-0 text-xs tabular-nums text-primary-300">{stage.number}</span>
 									{stage.label}
 								</a></li>

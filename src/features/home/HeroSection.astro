@@ -3,29 +3,12 @@ import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Icon from "../../shared/ui/Icon.astro";
 import { contact } from "../contact/contact";
-import { services, getServiceImage } from "../services/services";
-import defaultImage from "../../assets/images/default/defaultImage.jpg";
-
-const heroSlideImages = import.meta.glob<{ default: ImageMetadata }>(
-	"../../assets/images/hero-slides/*.{png,jpg,jpeg,webp,avif}",
-	{ eager: true },
-);
+import { services, getHeroSlideImage } from "../services/services";
 
 const mobilePhotos = import.meta.glob<ImageMetadata>(
 	"../../assets/images/hero-slides/mobile/*.jpg",
 	{ eager: true, import: "default" },
 );
-
-function getHeroSlideImage(
-	key: (typeof services)[number]["key"],
-): ImageMetadata {
-	const match = Object.entries(heroSlideImages).find(([path]) => {
-		const filename = path.split("/").pop() ?? "";
-		return filename.replace(/\.[^.]+$/, "") === key;
-	});
-
-	return match?.[1].default ?? getServiceImage(key) ?? defaultImage;
-}
 
 const slides = await Promise.all(
 	services.map(async ({ key }) => {
@@ -80,7 +63,7 @@ const slides = await Promise.all(
 						alt=""
 						widths={[768, 1280, 1600, 1874]}
 						sizes="100vw"
-						formats={["avif", "webp"]}
+						format="webp"
 						loading={index === 0 ? "eager" : "lazy"}
 						fetchpriority={index === 0 ? "high" : "auto"}
 						class="hero-bg h-full w-full object-cover"
