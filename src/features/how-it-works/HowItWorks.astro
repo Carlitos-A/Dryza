@@ -1,0 +1,105 @@
+---
+import { contact, contactHrefForPath } from "../contact/contact";
+import Icon from "../../shared/ui/Icon.astro";
+import ContactArt from "./ContactArt.astro";
+import EstimateArt from "./EstimateArt.astro";
+import WallArt from "./WallArt.astro";
+import "./process.css";
+
+const steps = [
+	{
+		title: "Contact us",
+		description: "Call us or send the form with a few photos of your walls, ceilings or project.",
+		Art: ContactArt,
+	},
+	{
+		title: "Free estimate",
+		description: "We send you a free estimate for the scope of work within 24 hours.",
+		Art: EstimateArt,
+	},
+	{
+		title: "Work done",
+		description: "We frame, hang and finish the job: clean work, smooth finish, beautiful ends.",
+		Art: WallArt,
+	},
+] as const;
+
+const route = "M100 24 C168 -3 232 51 300 24 C368 -3 432 51 500 24";
+---
+
+<section id="how-it-works" aria-labelledby="process-title">
+	<dryza-process class="relative block">
+	<span class="process-viewport" aria-hidden="true"></span>
+	<div class="process-stage">
+		<div class="atmosphere" aria-hidden="true">
+			<div class="glow"></div>
+			<div class="estimate-glow"></div>
+			<div class="dust"></div>
+		</div>
+		<div class="frame">
+			<div class="intro">
+				<p class="eyebrow">[Our process]</p>
+				<h2 id="process-title">How <em>it</em> works</h2>
+				<a class="static-contact" href={contactHrefForPath(Astro.url.pathname)}>
+					Contact us <Icon name="arrow-right" class="size-4" />
+				</a>
+			</div>
+			<div class="route" aria-hidden="true">
+				<svg viewBox="0 0 600 50" fill="none">
+					<defs>
+						<clipPath id="process-trail-clip"><rect class="trail-mask" x="98" width="404" height="50" /></clipPath>
+					</defs>
+					<path d={route} stroke="white" stroke-opacity=".32" stroke-width="1.5" />
+					<path class="trail" d={route} stroke="currentColor" stroke-width="2.5" clip-path="url(#process-trail-clip)" />
+					{steps.map((_, i) => (
+						<circle cx={100 + i * 200} cy="24" r="6" fill="#201418" stroke="currentColor" stroke-width="2" />
+					))}
+					<g class="traveler">
+						<circle r="18" fill="currentColor" opacity=".22" />
+						<circle r="10" fill="currentColor" stroke="#35151e" stroke-width="3" />
+						<circle r="4" fill="white" />
+					</g>
+				</svg>
+				<div class="stops">{steps.map(({ title }) => <span>{title}</span>)}</div>
+			</div>
+			<ol role="list">
+				{steps.map(({ title, description, Art }, index) => (
+					<li class="scene">
+						<div class="copy">
+							<div class="step-heading">
+								<span class="number" aria-hidden="true">0{index + 1}</span>
+								<h3>{title}</h3>
+							</div>
+							<p>{index === 0
+								? <><a href={`tel:${contact.smsNumber}`}>Call us</a>{description.slice("Call us".length)}</>
+								: description}</p>
+						</div>
+						<svg class="illustration" aria-hidden="true" viewBox="0 0 560 460" fill="none">
+							<g class="sharp">
+								<g id={`process-art-${index}`}><Art /></g>
+							</g>
+							<use class="soft" />
+						</svg>
+					</li>
+				))}
+			</ol>
+			<div class="closing">
+				<svg class="arches" viewBox="0 0 1000 600" fill="none" aria-hidden="true">
+					{Array.from({ length: 9 }, (_, i) => (
+						<path d={`M${90 + i * 24} 600V385a${410 - i * 24} 370 0 0 1 ${820 - i * 48} 0v215`}
+							stroke="currentColor" opacity={0.09 + i * 0.018} transform={`translate(0 ${i * 14})`} />
+					))}
+				</svg>
+				<h3>Get free <em>estimates</em></h3>
+				<div class="entrance">
+					<a class="cta" href={contactHrefForPath(Astro.url.pathname)}>
+						<span class="pill">Contact us <Icon name="arrow-right" class="size-7" /></span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	</dryza-process>
+</section>
+
+

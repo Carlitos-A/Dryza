@@ -1,0 +1,81 @@
+---
+const studs = [0, 49, 98, 147, 196, 299, 335];
+const wall = "M0 0H348V268H298V119a48 48 0 0 0-96 0v149H0Z";
+---
+
+<defs>
+	<linearGradient id="plaster" x2=".95" y2=".25">
+		<stop stop-color="#f5e6df" /><stop offset=".5" stop-color="#fffcf7" /><stop offset="1" stop-color="#e3c9c5" />
+	</linearGradient>
+	<linearGradient id="blade" x2="1" y2=".25">
+		<stop stop-color="#63575a" /><stop offset=".4" stop-color="#fbf6f5" />
+		<stop offset=".8" stop-color="#a99fa2" /><stop offset="1" stop-color="#d6d0d2" />
+	</linearGradient>
+	<clipPath id="wall-profile"><path d={wall} /></clipPath>
+	<clipPath id="plaster-sweep"><rect class="sweep" width="348" height="268" /></clipPath>
+	<path id="glint" d="M0-28C3-5 5-3 22 0 5 3 3 5 0 28-3 5-5 3-22 0-5-3-3-5 0-28Z" />
+</defs>
+
+<g transform="matrix(1 -.22 0 1 75 115)">
+	{/* Floor slab and the edges of the framing, in the wall's local coordinates. */}
+	<path d="M-21 269h370l107 82H86z" fill="#c59496" />
+	<path d="M86 351h370v11H86z" fill="#805158" />
+	<path d="M-21 269 86 351v11L-21 280z" fill="#633641" />
+	<path d="M-21 269h370l86 65H65z" fill="#713744" opacity=".5" />
+	{[0,1,2,3,4,5].map(i => (
+		<path d={`M${i*60} 269l107 82`} stroke="#633641" opacity=".45" />
+	))}
+	<path d="M-17-12h348L348 0H0z" fill="#f2d6ca" />
+	<path d="M-17-12 0 0v268l-17-12z" fill="#aa776d" />
+	{studs.map(x => (
+		<g transform={`translate(${x} 0)`}>
+			<path d="M0 0h13v268H0z" fill="#eabfad" />
+			<path d="M-16-11 0 0v268l-16-11z" fill="#9f6a64" />
+			<path d="M6 32v66m1 45v99" stroke="#c88c7c" />
+		</g>
+	))}
+	<path d="M0 0h348v14H0zM0 254h203v14H0zm298 0h50v14h-50zM0 124h203v12H0zm299 0h49v12h-49zM202 52h99v12h-99z" fill="#f3cfba" />
+	<path d="M202 119a48 48 0 0 1 96 0v149l-16-12V109q0-31-33-37" fill="#9b635b" />
+	<path d="M196 119a54 54 0 0 1 108 0" stroke="#f3cfba" stroke-width="13" />
+	<g class="board">
+		<path d="M-17-12 0 0v268l-17-12z" fill="#b59a99" />
+		<path d="M0 0h112v268H0z" fill="#f2e6e3" stroke="#a69392" />
+	</g>
+	<g class="board">
+		<path d="M113 0h89v268h-89z" fill="#e9d9d6" stroke="#a69392" />
+	</g>
+	<g class="board">
+		<path d="M203 0h145v268h-49V119a48 48 0 0 0-96 0z" fill="#eee1dc" stroke="#a69392" />
+		<path d="M202 119a48 48 0 0 1 96 0v149l-16-12V109q0-31-33-37" fill="#ba9997" />
+	</g>
+	<g class="fasteners">
+		{[6,106,119,196,305,341].map(x => (
+			<path d={`M${x} 10v248`} stroke="#816969" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 31" />
+		))}
+	</g>
+	<g clip-path="url(#plaster-sweep)">
+		<path d={wall} fill="url(#plaster)" />
+		<g clip-path="url(#wall-profile)">
+			<path d="M0 119 178 0h45L0 153zm0 45L240 0h91L0 228z" fill="white" opacity=".56" />
+			<path d="M0 252h348v16H0z" fill="#fdf7f2" />
+			<path d="M0 252h348" stroke="#c4a9a6" />
+			<path d="M0 267h348" stroke="#8d6063" stroke-width="3" />
+		</g>
+	</g>
+	<g class="trowel">
+		<g transform="translate(0 132) rotate(10)">
+			<rect x="-31" y="-83" width="75" height="174" rx="4" fill="#421727" opacity=".2" />
+			<rect x="-38" y="-88" width="75" height="174" rx="4" fill="url(#blade)" stroke="#63575a" stroke-width="2" />
+			<path d="M-28-78V77" stroke="#fff" stroke-width="2" />
+			<rect x="-9" y="-67" width="19" height="134" rx="7" fill="#52454a" />
+			<path d="M0-39h17v78H0" stroke="#afa3a6" stroke-width="10" />
+			<rect x="7" y="-50" width="23" height="101" rx="10" fill="#83142c" />
+			<path d="M23-40v81" stroke="#c44d66" stroke-width="4" stroke-linecap="round" />
+		</g>
+	</g>
+</g>
+<g fill="#fff7f4">
+	{[[128,165,1], [156,138,.46], [385,95,.8], [223,289,.55]].map(([x,y,s]) => (
+		<g transform={`translate(${x} ${y}) scale(${s})`}><use class="spark" href="#glint" /></g>
+	))}
+</g>

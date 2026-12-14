@@ -1,0 +1,160 @@
+#reviews {
+	background: #0a0a0c;
+	color: var(--color-warm-white);
+}
+
+dryza-testimonials {
+	/* Layout and motion controls. The timeline reads the unitless values below. */
+	--review-gap: 30svh;
+	--review-lead: 58svh;
+	--review-tail: 54svh;
+	--review-scrub: 0;
+	--review-parallax: 18;
+	--review-rise: 20;
+	--review-reveal: .1;
+	--review-stagger: .085;
+	--gutter: clamp(1.25rem, 5vw, 5rem);
+	display: grid;
+	isolation: isolate;
+	position: relative;
+
+	.reviews-backdrop, .reviews-list { grid-area: 1 / 1; }
+	.reviews-backdrop {
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		align-self: start;
+		display: grid;
+		align-items: center;
+		justify-items: center;
+		padding-inline: var(--gutter);
+		background: radial-gradient(ellipse at 50% 55%, #25171d77, transparent 70%);
+	}
+	.reviews-intro {
+		position: absolute;
+		top: calc(clamp(6.25rem, 16svh, 9rem) + env(safe-area-inset-top));
+		left: max(var(--gutter), env(safe-area-inset-left));
+		right: max(var(--gutter), env(safe-area-inset-right));
+		max-width: 78rem;
+		margin-inline: auto;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		column-gap: 1.25rem;
+		border-top: 1px solid var(--color-neutral-700);
+		padding-top: 1rem;
+	}
+	.reviews-label, .review-index {
+		font: 600 .78rem/1.4 ui-monospace, monospace;
+		letter-spacing: .12em;
+	}
+	.reviews-label { color: var(--color-primary-300); }
+	.reviews-support {
+		font-size: clamp(1rem, 1.1vw, 1.12rem);
+		color: var(--color-neutral-300);
+		line-height: 1.45;
+		text-wrap: balance;
+	}
+	h2, blockquote, .quote-mark {
+		font-family: var(--font-serif, Georgia, serif);
+		font-weight: 400;
+	}
+	h2 {
+		margin: 0;
+		max-width: 100%;
+		color: #75636b;
+		text-align: center;
+		font-size: clamp(3.5rem, 10.9vw, 11.75rem);
+		line-height: .92;
+		letter-spacing: -.055em;
+	}
+	h2 em { display: block; color: #745864; }
+	.reviews-list {
+		position: relative;
+		width: 100%;
+		max-width: 86rem;
+		margin-inline: auto;
+		padding: var(--review-lead) max(var(--gutter), env(safe-area-inset-right)) var(--review-tail) max(var(--gutter), env(safe-area-inset-left));
+		list-style: none;
+		display: grid;
+		gap: var(--review-gap);
+	}
+	.reviews-list li { min-width: 0; display: flex; }
+	.reviews-list li:nth-child(3n + 2) { justify-content: end; }
+	.reviews-list li:nth-child(3n) { justify-content: center; }
+	.review {
+		contain: paint;
+		margin: 0;
+		width: min(100%, 34rem);
+		padding: clamp(1.5rem, 3vw, 2.75rem);
+		border-radius: 2px;
+		color: var(--color-text);
+		background: var(--color-warm-white);
+		border-top: 3px solid var(--color-primary);
+		box-shadow: 0 1.5rem 4rem #0005, 0 .25rem .75rem #0002;
+		will-change: transform;
+	}
+	.review-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: start;
+		color: var(--color-primary);
+	}
+	.quote-mark { height: .48em; font-size: 4.75rem; line-height: .92; }
+	.review-index { font-weight: 500; }
+	blockquote {
+		margin: 1rem 0 1.5rem;
+		font-size: clamp(1.65rem, 2.65vw, 2.625rem);
+		line-height: 1.15;
+		letter-spacing: -.034em;
+		text-wrap: pretty;
+	}
+	figcaption {
+		display: flex;
+		align-items: center;
+		gap: .875rem;
+		border-top: 1px solid var(--color-border-strong);
+		padding-top: 1rem;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+	figcaption img { width: 3.25rem; height: 3.25rem; border-radius: 50%; }
+	.review-name { color: var(--color-primary-800); font-weight: 650; }
+	.review-project { color: var(--color-text-secondary); }
+
+	@media (max-width: 759px) {
+		--gutter: clamp(.875rem, 3.8vw, 1.625rem);
+		--review-lead: 48svh;
+		--review-gap: 26svh;
+		--review-tail: 42svh;
+		--review-scrub: .25;
+		--review-rise: 10;
+		--review-parallax: 0;
+		.reviews-intro { align-items: start; top: calc(5.75rem + env(safe-area-inset-top)); }
+		.reviews-support { text-align: right; max-width: 23ch; }
+		h2 { font-size: clamp(3.75rem, 16vw, 6.8rem); }
+		h2 span { display: block; }
+		.review { width: calc(100% - .75rem); padding: clamp(1.15rem, 5.5vw, 2rem); }
+		figcaption img { width: 2.75rem; height: 2.75rem; }
+	}
+
+	@media (prefers-reduced-motion: reduce), (max-height: 469px) {
+		display: block;
+		.reviews-backdrop {
+			position: relative;
+			height: auto;
+			padding-block: clamp(2.75rem, 8svh, 6rem);
+			gap: 2.5rem;
+		}
+		.reviews-intro { position: static; width: 100%; }
+		h2 { color: var(--color-neutral-300); }
+		h2 em { color: var(--color-primary-200); }
+		.reviews-list { padding-block: 0 max(4rem, env(safe-area-inset-bottom)); gap: 2rem; }
+	}
+	@media (max-height: 469px) and (orientation: landscape) {
+		.review { padding: 1rem 1.5rem; }
+		.quote-mark { font-size: 3rem; }
+		blockquote { margin-block: .6rem .85rem; }
+		figcaption { padding-top: .65rem; }
+	}
+}
