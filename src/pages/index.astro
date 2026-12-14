@@ -2,6 +2,11 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import HeroSection from "../features/home/HeroSection.astro";
 import WhoWeAreSection from "../features/home/WhoWeAreSection.astro";
+import ServicesSection from "../features/services/ServicesSection.astro";
+import HowItWorks from "../features/how-it-works/HowItWorks.astro";
+import Testimonials from "../features/testimonials/Testimonials.astro";
+import ServiceArea from "../features/service-area/ServiceArea.astro";
+import PageClosing from "../features/home/PageClosing.astro";
 import DesignsSection from "../features/designs/DesignsSection.astro";
 import ComparisonSection from "../features/comparison/ComparisonSection.astro";
 import BenefitsSection from "../features/benefits/BenefitsSection.astro";
@@ -10,7 +15,16 @@ import BenefitsSection from "../features/benefits/BenefitsSection.astro";
 <MainLayout>
   <HeroSection />
   <WhoWeAreSection />
-  <DesignsSection />
-  <ComparisonSection />
-  <BenefitsSection />
+  <ServicesSection title="Services" />
+  <HowItWorks />
+  <Testimonials />
+  <ServiceArea />
+  <PageClosing />
 </MainLayout>
+
+<script>
+  // Register in reading order so downstream measurements include the process pin.
+  import "../features/how-it-works/process";
+  import "../features/testimonials/testimonials";
+  import "../features/service-area/motion";
+</script>

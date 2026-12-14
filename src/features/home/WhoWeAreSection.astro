@@ -1,8 +1,11 @@
 ---
 import { Image } from "astro:assets";
-import framingImage from "../../assets/images/hero-slides/framing.png";
+import { getHeroSlideImage, getServiceImages } from "../services/services";
 import drywallImage from "../../assets/images/hero-slides/drywall.png";
-import finishingImage from "../../assets/images/hero-slides/finishing.png";
+import detailsImage from "../../assets/images/hero-slides/details.png";
+
+const framingImage = getServiceImages("framing").find(photo => photo.filename === "1.jpg")?.src
+	?? getHeroSlideImage("framing");
 ---
 
 <section
@@ -17,7 +20,7 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 	<div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-[0.92fr_1.08fr] lg:gap-18 lg:px-12 lg:py-36">
 		<div class="relative z-10">
 			<div class="who-eyebrow flex items-center gap-4" data-who-copy>
-				<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">01 / About Dryza</span>
+				<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">[About]</span>
 				<span class="h-px w-10 bg-white/25"></span>
 			</div>
 
@@ -50,11 +53,11 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				<div class="absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-card>
 					<figure class="who-print who-print--drywall" data-who-print>
 						<Image
-							src={drywallImage}
-							alt="Drywall installation in an interior under construction"
+							src={framingImage}
+							alt="Metal stud wall beneath exposed ceiling framing"
 							widths={[480, 768, 1080, 1440]}
 							sizes="(min-width: 1024px) 46vw, 100vw"
-							formats={["avif", "webp"]}
+							format="webp"
 							loading="lazy"
 							class="who-print-image"
 						/>
@@ -65,11 +68,11 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				<div class="absolute left-0 top-[25%] z-20 w-[69%]" data-who-card>
 					<figure class="who-print who-print--finishing" data-who-print>
 						<Image
-							src={finishingImage}
-							alt="Interior finishing work with freshly installed walls"
+							src={drywallImage}
+							alt="Taped drywall joints in a room under construction"
 							widths={[480, 768, 1080, 1440]}
 							sizes="(min-width: 1024px) 46vw, 100vw"
-							formats={["avif", "webp"]}
+							format="webp"
 							loading="lazy"
 							class="who-print-image"
 						/>
@@ -80,11 +83,11 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				<div class="absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-card>
 					<figure class="who-print who-print--framing" data-who-print>
 						<Image
-							src={framingImage}
-							alt="Metal framing prepared for a commercial interior"
+							src={detailsImage}
+							alt="Painted blue and yellow walls above a row of lockers"
 							widths={[480, 768, 1080, 1440]}
 							sizes="(min-width: 1024px) 46vw, 100vw"
-							formats={["avif", "webp"]}
+							format="webp"
 							loading="lazy"
 							class="who-print-image"
 						/>
@@ -123,7 +126,7 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				scrollTrigger: {
 					trigger: section,
 					start: "top 90%",
-					end: "bottom 10%",
+					end: "center 35%",
 					scrub: 0.8,
 				},
 			});
@@ -135,7 +138,7 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 					scrollTrigger: {
 						trigger: visual,
 						start: "top 98%",
-						end: "bottom top",
+						end: "center 30%",
 						scrub: 0.55,
 						invalidateOnRefresh: true,
 						toggleClass: "is-floating",
@@ -181,10 +184,10 @@ import finishingImage from "../../assets/images/hero-slides/finishing.png";
 				.to(copy, { y: -18, duration: 0.4, ease: "none" }, 0.6)
 				.fromTo(tag,
 					{ x: 72, y: 64, rotation: 8, scale: 0.78, opacity: 0 },
-					{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.5)" },
-					0.42,
+					{ x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.5)" },
+					0.3,
 				)
-				.to(tag, { y: -34, rotation: -2, duration: 0.58, ease: "none" }, 0.42);
+				.to(tag, { y: -34, rotation: -2, duration: 0.4, ease: "none" }, 0.6);
 		});
 	}
 </script>
