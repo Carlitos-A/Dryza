@@ -62,12 +62,29 @@ try {
         assert.equal(await page.locator(".area-tiles canvas").count(), 0);
       }
       if (route === "/services/flooring/") {
-        await page.locator('.gallery-photo[data-position="current"]').click();
-        await page.locator("dialog[open] img").evaluate(img => img.decode());
+        const activate = locator => mobile ? locator.tap() : locator.click();
+        const opener = page.locator(".gallery-photo").first();
+        const dialog = page.locator("dryza-gallery dialog");
+        const checkClosed = async () => {
+          await dialog.waitFor({ state: "hidden" });
+          await page.waitForSelector(".gallery-photo:first-child:focus");
+        };
+        await activate(opener);
+        await dialog.locator("img").evaluate(img => img.decode());
+        await activate(dialog.locator('[data-step="1"]'));
+        await dialog.locator("[data-current]:text('02')").waitFor();
+        await dialog.locator("img").evaluate(img => img.decode());
+        await activate(dialog.locator("img"));
+        await checkClosed();
+        await activate(opener);
+        if (mobile) await page.touchscreen.tap(10, 10);
+        else await page.mouse.click(10, 10);
+        await checkClosed();
+        await opener.press("Enter");
         await page.keyboard.press("ArrowRight");
-        await page.waitForSelector("dialog [data-current]:text('02')");
-        await page.locator("dialog img").evaluate(img => img.decode());
+        await dialog.locator("[data-current]:text('02')").waitFor();
         await page.keyboard.press("Escape");
+        await checkClosed();
       }
       await page.close();
     }

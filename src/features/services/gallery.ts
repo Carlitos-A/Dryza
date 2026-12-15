@@ -8,30 +8,17 @@ function initGallery(root: HTMLElement, signal: AbortSignal) {
 	const count = photos.length;
 	const progress = root.querySelector<HTMLElement>(".gallery-progress span");
 	const live = root.querySelector<HTMLElement>("[data-live]");
-	const play = root.querySelector<HTMLButtonElement>("[data-play]");
+	const counter = root.querySelector(".gallery-meter [data-current]");
+	const fullCounter = dialog.querySelector("[data-current]");
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	let current = 0;
-	let timer: number | undefined;
-	let playing = false;
-	let hovering = false;
-	let visible = false;
+	// Leave the opener visible and focusable while browsing enlarged photos.
+	let fullIndex = 0;
 
-	function schedule() {
-		clearInterval(timer);
-		if (playing && visible && !hovering && !document.hidden) {
-			timer = window.setInterval(() => select(current + 1), 5500);
-		}
-	}
-
-	function autoplay(enabled: boolean) {
-		playing = enabled && !reduced.matches;
-		play?.setAttribute("aria-pressed", String(playing));
-		play?.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
-		schedule();
-	}
-
-	function showFull() {
-		const photo = photos[current];
+	function showFull(index: number) {
+		fullIndex = (index + count) % count;
+		if (fullCounter) fullCounter.textContent = String(fullIndex + 1).padStart(2, "0");
+		const photo = photos[fullIndex];
 		const preview = photo.querySelector("img")!;
 		enlarged.alt = preview.alt;
 		enlarged.width = preview.naturalWidth;
@@ -59,12 +46,9 @@ function initGallery(root: HTMLElement, signal: AbortSignal) {
 			if (i === current) thumb?.setAttribute("aria-current", "true");
 			else thumb?.removeAttribute("aria-current");
 		});
-		for (const counter of root.querySelectorAll("[data-current]")) {
-			counter.textContent = String(current + 1).padStart(2, "0");
-		}
+		if (counter) counter.textContent = String(current + 1).padStart(2, "0");
 		progress?.style.setProperty("--progress", String((current + 1) / count));
-		if (dialog.open) showFull();
-		else if (live && !playing) {
+		if (live) {
 			live.textContent = `Photo ${current + 1} of ${count}. ${active.querySelector("img")!.alt}`;
 		}
 		const thumb = thumbs[current];
@@ -74,66 +58,45 @@ function initGallery(root: HTMLElement, signal: AbortSignal) {
 		}
 	}
 
-	function navigate(index: number) {
-		autoplay(false);
-		select(index);
+	function navigate(step: number) {
+		if (dialog.open) showFull(fullIndex + step);
+		else select(current + step);
 	}
 
 	photos.forEach((photo, i) => {
 		photo.addEventListener("click", event => {
 			if (event.ctrlKey || event.metaKey || event.shiftKey) return;
 			event.preventDefault();
-			if (i !== current) return navigate(i);
-			autoplay(false);
-			showFull();
+			if (i !== current) return select(i);
+			showFull(i);
 			dialog.showModal();
 		}, { signal });
 	});
 	dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close(), { signal });
 	signal.addEventListener("abort", () => enlarged.remove());
 	dialog.addEventListener("click", event => {
-		if (event.target === dialog) dialog.close();
+		if (event.target instanceof Element && !event.target.closest("button")) dialog.close();
 	}, { signal });
 	dialog.addEventListener("close", () => photos[current].focus({ preventScroll: true }), { signal });
 	select(0);
 	root.dataset.ready = "";
 	if (count < 2) return;
 
-	thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => navigate(i), { signal }));
+	thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => select(i), { signal }));
 	for (const button of root.querySelectorAll<HTMLButtonElement>("[data-step]")) {
-		button.addEventListener("click", () => navigate(current + Number(button.dataset.step)), { signal });
+		button.addEventListener("click", () => navigate(Number(button.dataset.step)), { signal });
 	}
 	root.addEventListener("keydown", event => {
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
 		if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 		event.preventDefault();
-		navigate(current + (event.key === "ArrowLeft" ? -1 : 1));
+		navigate(event.key === "ArrowLeft" ? -1 : 1);
 		if (thumbs.some(thumb => thumb === event.target)) thumbs[current].focus({ preventScroll: true });
 	}, { signal });
 
 	for (const stage of root.querySelectorAll<HTMLElement>("[data-swipe]")) {
-		bindSwipe(stage, step => navigate(current + step), reduced, signal);
+		bindSwipe(stage, navigate, reduced, signal);
 	}
-	play?.addEventListener("click", () => autoplay(!playing), { signal });
-	root.addEventListener("pointerenter", event => {
-		hovering = event.pointerType === "mouse";
-		schedule();
-	}, { signal });
-	root.addEventListener("pointerleave", () => { hovering = false; schedule(); }, { signal });
-	root.addEventListener("pointerdown", event => {
-		if (!play?.contains(event.target as Node)) autoplay(false);
-	}, { signal });
-	root.addEventListener("focusin", event => {
-		if (event.target !== play) autoplay(false);
-	}, { signal });
-	document.addEventListener("visibilitychange", schedule, { signal });
-	reduced.addEventListener("change", () => autoplay(false), { signal });
-	const observer = new IntersectionObserver(([entry]) => {
-		visible = entry.isIntersecting;
-		schedule();
-	});
-	observer.observe(root);
-	signal.addEventListener("abort", () => { observer.disconnect(); clearInterval(timer); });
 }
 
 // Capture only horizontal drags. Vertical scrolling and pinch zoom stay native.

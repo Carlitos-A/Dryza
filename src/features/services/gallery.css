@@ -108,12 +108,12 @@ dryza-gallery {
 			transform: scaleX(var(--progress));
 		}
 	}
-	[data-play][aria-pressed="false"] .pause, [data-play][aria-pressed="true"] .play { display: none; }
 
 	dialog {
 		position: fixed;
 		inset: 0;
 		background: transparent;
+		cursor: zoom-out;
 		width: 100%;
 		height: 100%;
 		max-width: none;
@@ -189,8 +189,5 @@ dryza-gallery {
 		.gallery-stage[style] .gallery-photo { transition: none; }
 		button, .zoom-icon { transition: opacity .3s, background-color .25s, border-color .25s; }
 		.gallery-progress span { transition: transform .45s ease; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.gallery-actions [data-play] { display: none; }
 	}
 }
