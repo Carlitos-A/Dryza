@@ -1,243 +1,266 @@
 ---
 import Icon from "../../shared/ui/Icon.astro";
-import GmailMockup from "./GmailMockup.astro";
-import IMessageMockup from "./IMessageMockup.astro";
-import InstagramMockup from "./InstagramMockup.astro";
-import WhatsAppMockup from "./WhatsAppMockup.astro";
-import type { IconName } from "../../shared/ui/icons";
+import { services } from "../services/services";
+import { designs } from "../designs/designs";
+import { channels, contact, emailSubjects, estimateFor, type Channel } from "./contact";
 
-// Canales del selector. El primero (iMessage) es el activo por defecto.
-// `glow` es el token de color que alimenta el halo del icono seleccionado
-// (variable CSS --glow, ver el <style> de abajo).
-const channels: ReadonlyArray<{
-	id: string;
-	label: string;
-	icon: IconName;
-	glow: string;
-}> = [
-	{ id: "imessage", label: "iMessage", icon: "imessage", glow: "--color-brand-imessage" },
-	{ id: "gmail", label: "Gmail", icon: "gmail", glow: "--color-brand-gmail" },
-	{ id: "whatsapp", label: "WhatsApp", icon: "whatsapp", glow: "--color-brand-whatsapp" },
-	{ id: "instagram", label: "Instagram", icon: "instagram", glow: "--color-brand-instagram" },
-];
+const channelIds = Object.keys(channels) as Channel[];
+const serviceNames = Object.fromEntries(services.map(({ slug, label }) => [slug, label]));
+const designNames = Object.fromEntries(designs.map(({ slug, name }) => [slug, name]));
 ---
 
-{/* pt generoso para compensar el header fijo; sin hero en esta página.
-    Fondo oscuro: el header es transparente con texto blanco hasta hacer
-    scroll, así que la página debe arrancar oscura para que sea legible. */}
-<section class="relative bg-neutral-950 text-white">
-	{/* Halo rojo tenue en la parte inferior: mismo cierre visual que la
-	    sección de beneficios en la home. */}
-	<div
-		class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-1/2 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--color-primary-800)_45%,transparent),transparent_70%)]"
-		aria-hidden="true"
-	>
-	</div>
-
-	<div
-		class="relative mx-auto max-w-7xl px-5 pb-20 pt-32 sm:px-8 lg:px-10 lg:pb-28 lg:pt-40"
-	>
-		<div class="mx-auto max-w-3xl text-center">
-			<p
-				class="text-xs font-semibold uppercase tracking-[0.28em] text-primary-300 sm:text-sm"
-			>
-				Contact
-			</p>
-			<h1
-				class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl"
-			>
-				Let's talk about your project
+<main class="contact-page min-h-svh bg-neutral-950 text-warm-white">
+	<div class="mx-auto max-w-6xl px-5 pt-24 pb-14 sm:px-8 sm:pt-32 lg:px-12 lg:pt-36 lg:pb-24">
+		<div class="text-center">
+			<h1 class="font-serif text-5xl leading-none tracking-[-0.055em] sm:text-7xl lg:text-8xl">
+				Contact <em class="text-primary-200">Dryza.</em>
 			</h1>
+			<p class="mt-3 text-balance text-base leading-snug text-neutral-200 sm:text-lg">
+				Write here, then send in your chosen app.
+			</p>
 		</div>
 
-		<div data-channels>
-			{/* Selector de canal: 4 iconos estilo app. El activo se ilumina con
-			    un halo del color de la marca (clase .is-active). */}
-			<div
-				class="mx-auto mt-8 flex max-w-2xl flex-wrap items-start justify-center gap-3 sm:gap-8 lg:mt-8"
-				role="tablist"
-				aria-label="Choose how to contact us"
-			>
-				{
-					channels.map((channel, index) => (
-						<button
-							type="button"
-							role="tab"
-							id={`channel-tab-${channel.id}`}
-							aria-selected={index === 0 ? "true" : "false"}
-							aria-controls={`channel-panel-${channel.id}`}
-							tabindex={index === 0 ? 0 : -1}
-							data-channel-button={channel.id}
-							style={`--glow: var(${channel.glow});`}
-							class={`channel-button flex w-16 cursor-pointer flex-col items-center gap-2.5 rounded-2xl p-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white${index === 0 ? " is-active" : ""}`}
-						>
-							<span class="channel-icon block h-14 w-14 rounded-[23%] sm:h-16 sm:w-16">
-								<Icon name={channel.icon} class="h-full w-full" />
-							</span>
-							<span class="channel-label text-xs font-semibold sm:text-sm">
-								{channel.label}
-							</span>
-						</button>
-					))
-				}
+		<form id="contact-form" novalidate data-channel="imessage"
+			data-services={JSON.stringify(serviceNames)} data-designs={JSON.stringify(designNames)}
+			class="mx-auto mt-5 grid max-w-xl items-start gap-5 sm:mt-8 sm:gap-7 lg:mt-10 lg:max-w-none lg:grid-cols-2 lg:gap-16 xl:gap-24">
+			<div class="min-w-0">
+				<fieldset class="min-w-0">
+					<legend class="step"><span aria-hidden="true">01</span> Choose an app</legend>
+					<div class="mt-3 grid grid-cols-4 gap-1.5 sm:mt-4 sm:gap-3">
+						{channelIds.map(id => (
+							<label class="relative cursor-pointer">
+								<input type="radio" name="channel" value={id} checked={id === "imessage"}
+									class="sr-only" />
+								<span class="app-choice">
+									<Icon name={id} class="size-9 sm:size-12" />
+									{channels[id].label}
+									<span class="selected-mark"><Icon name="check" class="size-3.5" /></span>
+								</span>
+							</label>
+						))}
+					</div>
+				</fieldset>
+
+				<label class="step mt-5 mb-1 sm:mt-7 lg:mt-10" for="contact-message">
+					<span aria-hidden="true">02</span> Your message
+				</label>
+				<p id="message-hint" class="mb-3 text-sm text-neutral-300 sm:text-base">
+					Include your city and the work you need.
+				</p>
+				<div id="subject-field" class="mb-3" hidden>
+					<label for="subject" class="mb-1 block font-semibold">Email subject</label>
+					<select id="subject" class="field cursor-pointer">
+						{emailSubjects.map(subject => <option>{subject}</option>)}
+					</select>
+				</div>
+				<textarea id="contact-message" class="field resize-y" rows="2" required
+					aria-describedby="message-hint message-error"
+					placeholder="I need drywall installed in two rooms in Augusta.">{estimateFor()}</textarea>
+				<p id="message-error" role="alert" class="text-primary-200 not-empty:mt-2"></p>
 			</div>
 
-			{/* Mockups: todos viven en el DOM; el script muestra solo el del
-			    canal seleccionado. */}
-			<div
-				class="mt-6 sm:mt-6"
-			>
-				<div
-					data-channel-panel="imessage"
-					id="channel-panel-imessage"
-					role="tabpanel"
-					aria-labelledby="channel-tab-imessage"
-				>
-					<IMessageMockup />
+			<section aria-labelledby="preview-title" class="min-w-0">
+				<h2 id="preview-title" class="step"><span aria-hidden="true">03</span> Review your draft</h2>
+				<div class="mt-3 rounded-3xl border border-white/15 bg-neutral-900 p-1.5 shadow-xl sm:mt-4 sm:p-2">
+					<div class="overflow-hidden rounded-[1.125rem] bg-white text-neutral-900">
+						<div class="chat-header flex items-center gap-3 border-b border-neutral-200 bg-neutral-100 px-4 py-2 sm:py-3">
+							<span class="avatar rounded-full">
+								<img src="/icon2.svg" alt="" class="size-10 rounded-full bg-primary object-contain" />
+							</span>
+							<div>
+								<p class="font-semibold" id="recipient">Dryza</p>
+								<p id="phone" class="text-sm">{contact.phoneDisplay}</p>
+							</div>
+							<span class="ml-auto text-sm font-medium" id="app-name">Messages</span>
+						</div>
+						<div class="email-header">
+							<p class="flex items-center justify-between bg-gmail-header px-4 py-3 font-medium text-white">
+								Gmail draft <Icon name="mail" class="size-5" />
+							</p>
+							<p class="border-b border-neutral-200 px-4 py-2 wrap-anywhere">
+								<span class="mr-2 text-neutral-600">To</span>{contact.email}
+							</p>
+							<p class="border-b border-neutral-200 px-4 py-2 wrap-anywhere font-medium" id="email-subject"></p>
+						</div>
+						<div class="conversation flex flex-col gap-3 p-3 sm:gap-5 sm:p-5">
+							<p class="greeting bubble hidden self-start bg-imessage-bubble lg:block">
+								How can we help with your project?
+							</p>
+							<p id="draft" class="bubble self-end bg-imessage text-white whitespace-pre-wrap wrap-anywhere" dir="auto">{estimateFor()}</p>
+						</div>
+					</div>
 				</div>
-				<div
-					data-channel-panel="gmail"
-					id="channel-panel-gmail"
-					role="tabpanel"
-					aria-labelledby="channel-tab-gmail"
-					hidden
-				>
-					<GmailMockup />
+				<button type="submit" aria-describedby="action-hint"
+					class="group mt-4 flex min-h-14 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-primary-300/60 bg-cta px-4 py-2 text-base font-bold text-white transition-colors hover:bg-cta-hover motion-reduce:transition-none sm:mt-6 sm:text-lg">
+					<span id="action-label">{channels.imessage.action}</span>
+					<span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/15">
+						<Icon name="arrow-right" class="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+					</span>
+				</button>
+				<div class="mt-3 text-center text-sm leading-5 text-neutral-200 sm:text-base sm:leading-6">
+					<p id="action-hint">{channels.imessage.hint}</p>
+					<p role="status" class="scroll-mb-5 font-semibold text-primary-200 not-empty:mt-2"></p>
+					<p data-alternative="imessage">No texting app? <a href={`tel:${contact.smsNumber}`}>Call {contact.phoneDisplay}</a></p>
+					<p data-alternative="gmail" hidden>Prefer another app? <a href={`mailto:${contact.email}`}>Open your email app</a></p>
+					<p data-alternative="instagram" hidden>
+						<a href={`https://instagram.com/${contact.instagramUser}`} target="_blank" rel="noopener noreferrer">
+							View @{contact.instagramUser} on Instagram
+						</a>
+					</p>
 				</div>
-				<div
-					data-channel-panel="whatsapp"
-					id="channel-panel-whatsapp"
-					role="tabpanel"
-					aria-labelledby="channel-tab-whatsapp"
-					hidden
-				>
-					<WhatsAppMockup />
-				</div>
-				<div
-					data-channel-panel="instagram"
-					id="channel-panel-instagram"
-					role="tabpanel"
-					aria-labelledby="channel-tab-instagram"
-					hidden
-				>
-					<InstagramMockup />
-				</div>
+			</section>
+		</form>
+		<noscript>
+			<div class="mt-10 grid justify-items-center gap-5">
+				<a href={`sms:${contact.smsNumber}`}>Text {contact.phoneDisplay}</a>
+				<a href={`mailto:${contact.email}`}>{contact.email}</a>
+				<a href={channels.whatsapp.url}>Open WhatsApp</a>
+				<a href={channels.instagram.url}>Open Instagram</a>
 			</div>
-		</div>
+		</noscript>
 	</div>
-</section>
+</main>
 
 <script>
-	// Selector de canales (patrón tabs): al pulsar un icono se ilumina y se
-	// muestra su mockup; las flechas izquierda/derecha también cambian de
-	// canal, como exige el patrón tablist.
-	const root = document.querySelector<HTMLElement>("[data-channels]");
-
-	if (root) {
-		const tabs = Array.from(
-			root.querySelectorAll<HTMLButtonElement>("[data-channel-button]"),
-		);
-		const panels = Array.from(
-			root.querySelectorAll<HTMLElement>("[data-channel-panel]"),
-		);
-
-		const selectChannel = (id: string) => {
-			for (const tab of tabs) {
-				const active = tab.dataset.channelButton === id;
-				tab.classList.toggle("is-active", active);
-				tab.setAttribute("aria-selected", String(active));
-				tab.tabIndex = active ? 0 : -1;
-			}
-			for (const panel of panels) {
-				panel.hidden = panel.dataset.channelPanel !== id;
-			}
-		};
-
-		tabs.forEach((tab, index) => {
-			tab.addEventListener("click", () =>
-				selectChannel(tab.dataset.channelButton ?? ""),
-			);
-			tab.addEventListener("keydown", (event) => {
-				if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-				event.preventDefault();
-				const step = event.key === "ArrowRight" ? 1 : -1;
-				const next = tabs[(index + step + tabs.length) % tabs.length];
-				next.focus();
-				selectChannel(next.dataset.channelButton ?? "");
-			});
-		});
-	}
+	import { setupContact } from "./compose";
+	const form = document.querySelector<HTMLFormElement>("#contact-form");
+	if (form) setupContact(form);
 </script>
 
 <style>
-	/* Selector de canales: inactivos atenuados, activo iluminado con halo
-	   del color de la marca (--glow se define inline en cada botón). */
-	.channel-button .channel-icon {
-		filter: grayscale(0.55) brightness(0.75);
-		transition:
-			filter 0.25s ease-out,
-			transform 0.25s ease-out,
-			box-shadow 0.25s ease-out;
+	.contact-page {
+		background-image: radial-gradient(ellipse at 68% 65%, color-mix(in srgb, var(--color-primary-800) 35%, transparent), transparent 63%);
 	}
 
-	.channel-button .channel-label {
-		color: rgb(255 255 255 / 0.55);
-		transition: color 0.25s ease-out;
+	:global(html:not(.js)) form { display: none; }
+
+	.step {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		font-size: clamp(1.1rem, 2vw, 1.375rem);
+		font-weight: 600;
+		letter-spacing: -0.025em;
 	}
 
-	.channel-button:hover .channel-icon {
-		filter: grayscale(0.15) brightness(0.92);
-		transform: translateY(-2px);
+	.step span {
+		font: 600 0.875rem var(--font-mono);
+		color: var(--color-primary-300);
 	}
 
-	.channel-button:hover .channel-label {
-		color: rgb(255 255 255 / 0.85);
+	.app-choice {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 5.25rem;
+		border: 1px solid var(--color-neutral-500);
+		border-radius: 0.875rem;
+		background: var(--color-neutral-900);
+		color: var(--color-neutral-200);
+		font-size: clamp(0.8125rem, 3.5vw, 1rem);
+		font-weight: 600;
 	}
 
-	.channel-button.is-active .channel-icon {
-		filter: none;
-		transform: translateY(-3px) scale(1.05);
-		box-shadow:
-			0 0 0 2px #ffffff,
-			0 10px 34px -4px var(--glow, transparent),
-			0 0 22px -2px var(--glow, transparent);
+	.app-choice:hover { background: var(--color-neutral-800); }
+	input:checked + .app-choice {
+		background: color-mix(in srgb, var(--color-primary) 30%, var(--color-neutral-900));
+		border-color: var(--color-primary-200);
+		box-shadow: inset 0 0 0 1px var(--color-primary-200);
+		color: white;
 	}
 
-	.channel-button.is-active .channel-label {
-		color: #ffffff;
+	.selected-mark {
+		display: none;
+		position: absolute;
+		right: -0.125rem;
+		top: -0.25rem;
+		padding: 0.1875rem;
+		border-radius: 50%;
+		background: var(--color-primary-200);
+		color: var(--color-primary-950);
+	}
+	input:checked + .app-choice .selected-mark { display: block; }
+
+	.field {
+		display: block;
+		width: 100%;
+		min-height: 2.75rem;
+		border: 1px solid var(--color-neutral-400);
+		border-radius: 0.75rem;
+		padding: 0.75rem;
+		background: var(--color-neutral-900);
+		font-size: 1rem;
+		line-height: 1.5;
+	}
+	.field::placeholder { color: var(--color-neutral-400); }
+	.field[aria-invalid="true"] { border-color: var(--color-primary-200); }
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+		color: var(--color-primary-200);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
-	/* Entrada del mockup al cambiar de canal (quitar `hidden` re-dispara la
-	   animación porque el elemento pasa de display:none a visible). */
-	@keyframes channel-panel-in {
-		from {
-			opacity: 0;
-			transform: translateY(0.9rem) scale(0.985);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
+	:is(a, button, .field):focus-visible,
+	input:focus-visible + .app-choice {
+		outline: 3px solid white;
+		outline-offset: 3px;
 	}
 
-	[data-channel-panel]:not([hidden]) {
-		animation: channel-panel-in 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	.bubble {
+		max-width: 90%;
+		border-radius: 1.125rem;
+		padding: 0.5rem 0.875rem;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+	.greeting { border-bottom-left-radius: 0.25rem; }
+	#draft { border-bottom-right-radius: 0.25rem; }
+
+	[data-channel="whatsapp"] .chat-header {
+		background: var(--color-whatsapp-header);
+		color: white;
+	}
+	[data-channel="whatsapp"] .conversation { background: var(--color-whatsapp-chat); }
+	[data-channel="whatsapp"] .greeting { background: white; }
+	[data-channel="whatsapp"] #draft {
+		background: var(--color-whatsapp-bubble);
+		color: var(--color-neutral-900);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
+	[data-channel="instagram"] .greeting { background: var(--color-instagram-bubble); }
+	[data-channel="instagram"] :is(#draft, .avatar) { background: var(--instagram-gradient); }
+	[data-channel="instagram"] .avatar { padding: 2px; }
+	[data-channel="instagram"] #phone,
+	[data-channel="gmail"] :is(.greeting, .chat-header),
+	form:not([data-channel="gmail"]) .email-header { display: none; }
 
-		.channel-button .channel-icon,
-		.channel-button .channel-label {
-			transition: none;
-		}
+	[data-channel="gmail"] #draft {
+		background: white;
+		color: var(--color-neutral-900);
+		align-self: stretch;
+		max-width: none;
+		padding: 0;
+	}
 
-		.channel-button.is-active .channel-icon,
-		.channel-button:hover .channel-icon {
-			transform: none;
-		}
+	@media (min-width: 40rem) {
+		.app-choice { min-height: 6.5rem; }
+		textarea.field { min-height: 7rem; }
+	}
 
-		[data-channel-panel]:not([hidden]) {
-			animation: none;
-		}
+	@media (min-width: 64rem) {
+		.app-choice { min-height: 7.25rem; }
+		textarea.field { min-height: 9rem; }
+	}
+
+	@media (max-width: 22rem) {
+		fieldset > div { grid-template-columns: repeat(2, 1fr); }
+		.chat-header { flex-wrap: wrap; }
 	}
 </style>

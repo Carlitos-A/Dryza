@@ -19,7 +19,6 @@ import layers from "../../assets/icons/layers.svg?raw";
 import mail from "../../assets/icons/mail.svg?raw";
 import mapPin from "../../assets/icons/map-pin.svg?raw";
 import phone from "../../assets/icons/phone.svg?raw";
-import send from "../../assets/icons/send.svg?raw";
 import shieldCheck from "../../assets/icons/shield-check.svg?raw";
 import whatsapp from "../../assets/icons/whatsapp.svg?raw";
 
@@ -43,7 +42,6 @@ export const icons = {
 	mail,
 	"map-pin": mapPin,
 	phone,
-	send,
 	"shield-check": shieldCheck,
 	whatsapp,
 } as const;
