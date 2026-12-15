@@ -1,0 +1,218 @@
+---
+import Icon from "../../shared/ui/Icon.astro";
+import { channels, contact, estimateFor } from "../contact/contact";
+
+interface Props { service?: string }
+const { service } = Astro.props;
+const estimate = estimateFor(service);
+const closingChannels = [
+	{ icon: "whatsapp", ...channels.whatsapp },
+	{ icon: "imessage", ...channels.imessage },
+	{ icon: "gmail", label: "Email", action: "Open email app", url: `mailto:${contact.email}?subject=Free%20estimate&body=` },
+	{ icon: "instagram", ...channels.instagram },
+] as const;
+const initialChannel = closingChannels[0];
+---
+
+<section
+	id="estimate"
+	class="relative isolate scroll-mt-6 border-t border-white/10 bg-neutral-950 text-warm-white"
+	aria-labelledby="page-closing-title"
+	data-page-closing
+>
+	<div
+		class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_68%_52%,color-mix(in_srgb,var(--color-primary-800)_28%,transparent),transparent_68%)]"
+		aria-hidden="true"
+	></div>
+
+	<div
+		class="mx-auto grid max-w-xl items-center gap-8 px-5 py-14 sm:px-8 sm:py-16 md:max-w-7xl md:grid-cols-[0.92fr_1.08fr] lg:gap-18 lg:px-12 lg:py-24"
+		data-closing-content
+	>
+		<div class="min-w-0">
+			<p class="flex items-center gap-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-primary-300">
+				[Contact]
+				<span class="h-px w-12 bg-primary-300" aria-hidden="true"></span>
+			</p>
+			<h2
+				id="page-closing-title"
+				class="mt-5 font-serif text-[clamp(3.6rem,7vw,7rem)] leading-[0.9] tracking-[-0.055em]"
+			>
+				Get a free <em class="block text-primary-200">estimate.</em>
+			</h2>
+
+			<address class="mt-6 text-base not-italic text-neutral-200 lg:mt-8 lg:text-lg">
+				<ul>
+					<li>
+						<a class="contact-detail" href={`tel:${contact.smsNumber}`}>
+							<Icon name="phone" class="size-5 shrink-0 text-primary-300" />
+							{contact.phoneDisplay}
+						</a>
+					</li>
+					<li>
+						<a class="contact-detail" href={`mailto:${contact.email}`}>
+							<Icon name="mail" class="size-5 shrink-0 text-primary-300" />
+							<span class="wrap-anywhere">{contact.email}</span>
+						</a>
+					</li>
+					<li class="contact-detail">
+						<Icon name="map-pin" class="size-5 shrink-0 text-primary-300" />
+						{contact.location}
+					</li>
+				</ul>
+			</address>
+		</div>
+
+		<div class="min-w-0 rounded-2xl border border-white/10 bg-neutral-900/90 p-5 shadow-xl shadow-black/20 sm:p-6 lg:p-8">
+			<fieldset class="@container mb-5 min-w-0" hidden>
+				<legend class="mb-3 text-sm font-medium text-neutral-200">Choose how to contact us</legend>
+				<div class="grid grid-cols-2 gap-2 @min-[18rem]:grid-cols-4 @min-[18rem]:gap-1 @min-[23rem]:gap-2">
+					{closingChannels.map(({ icon, label, action, url }) => (
+						<label class="relative cursor-pointer">
+							<input
+								type="radio"
+								name="closing-channel"
+								value={icon}
+								checked={icon === initialChannel.icon}
+								data-url={url}
+								data-action={action}
+								class="peer sr-only"
+							/>
+							<span class="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-transparent py-2 text-xs font-medium text-neutral-300 transition-colors hover:bg-white/5 peer-checked:border-primary-300 peer-checked:bg-primary-600/20 peer-checked:font-semibold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white motion-reduce:transition-none @min-[18rem]:flex-col @min-[23rem]:text-sm">
+								<Icon name={icon} class="size-6 shrink-0 @min-[18rem]:size-7" />
+								{label}
+							</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+
+			<label for="closing-message" class="block text-lg font-semibold tracking-tight">
+				Your message
+			</label>
+			<p id="closing-hint" class="mt-1 text-sm leading-5 text-neutral-300 sm:text-base">
+				Include your city and the work you need.
+			</p>
+			<textarea
+				id="closing-message"
+				aria-describedby="closing-hint"
+				rows="3"
+				placeholder={estimate}
+				class="mt-4 block min-h-28 w-full resize-y rounded-xl border border-white/40 bg-neutral-950 px-4 py-3 text-base leading-6 text-white placeholder:text-white/60 focus:border-primary-300 focus:outline-2 focus:outline-offset-2 focus:outline-primary-300"
+			>{estimate}</textarea>
+
+			<a
+				href={initialChannel.url + encodeURIComponent(estimate)}
+				data-contact-send
+				data-channel={initialChannel.icon}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="group mt-5 flex min-h-13 items-center justify-center gap-3 rounded-full py-2.5 pl-7 pr-2.5 text-center text-base font-bold tracking-wide text-white shadow-lg transition duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+			>
+				<span data-send-label>{initialChannel.action}</span>
+				<span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none">
+					<Icon name="arrow-right" class="size-5" />
+				</span>
+			</a>
+
+			<p role="status" class="text-center text-sm text-neutral-300 not-empty:mt-2"></p>
+		</div>
+	</div>
+</section>
+
+<script>
+	import "../../shared/ui/enterOnScroll";
+
+	const section = document.querySelector<HTMLElement>("[data-page-closing]");
+	const message = section?.querySelector<HTMLTextAreaElement>("#closing-message");
+
+	const selector = section?.querySelector("fieldset");
+	const send = section?.querySelector<HTMLAnchorElement>("[data-contact-send]");
+	const label = send?.querySelector<HTMLElement>("[data-send-label]");
+
+	if (section && message && selector && send && label) {
+		const status = section.querySelector<HTMLElement>('[role="status"]');
+		const draft = () => message.value.trim() || message.defaultValue;
+		const selected = () => selector.querySelector<HTMLInputElement>("input:checked");
+
+		const updateAction = () => {
+			const channel = selected();
+			if (status) status.textContent = "";
+			send.dataset.channel = channel?.value ?? "";
+			send.setAttribute("aria-disabled", String(!channel));
+			if (!channel) {
+				send.removeAttribute("href");
+				label.textContent = "Choose a contact method";
+				return;
+			}
+
+			const { url, action } = channel.dataset;
+			if (!url || !action) return;
+			send.href = channel.value === "instagram" ? url : url + encodeURIComponent(draft());
+			send.target = url.startsWith("https://") ? "_blank" : "_self";
+			label.textContent = action;
+		};
+
+		selector.hidden = false;
+		updateAction();
+		selector.addEventListener("change", updateAction);
+		message.addEventListener("input", updateAction);
+
+		// Instagram no admite texto en el enlace de chat.
+		send.addEventListener("click", async () => {
+			if (!status || selected()?.value !== "instagram") return;
+			try {
+				await navigator.clipboard.writeText(draft());
+				status.textContent = "Message copied. Paste it into your Instagram chat.";
+			} catch {
+				status.textContent = "Copy your message above and paste it into your Instagram chat.";
+			}
+		});
+	}
+</script>
+
+<style>
+	[data-contact-send] {
+		--button-color: var(--color-cta);
+		background-color: var(--button-color);
+		--tw-shadow-color: color-mix(in srgb, var(--button-color) 30%, transparent);
+	}
+
+	[data-channel="imessage"] { --button-color: var(--color-brand-imessage); }
+	[data-channel="whatsapp"] { --button-color: var(--color-brand-whatsapp); }
+	[data-channel="instagram"] { --button-color: var(--color-brand-instagram); }
+
+	[data-contact-send][href]:is(:hover, :focus-visible) {
+		background-color: color-mix(in srgb, var(--button-color) 85%, black);
+	}
+
+	[data-contact-send][aria-disabled="true"] {
+		cursor: not-allowed;
+		translate: none;
+		box-shadow: none;
+	}
+
+	.contact-detail {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		width: fit-content;
+		max-width: 100%;
+		min-height: 2.75rem;
+	}
+
+	a.contact-detail {
+		transition: color 0.2s ease-out;
+	}
+
+	a.contact-detail:is(:hover, :focus-visible) {
+		color: var(--color-primary-200);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--color-primary-200);
+		outline-offset: 4px;
+	}
+</style>

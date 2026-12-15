@@ -1,0 +1,83 @@
+---
+const photos = [
+	{ x: 103, y: 286, angle: -13 },
+	{ x: 449, y: 146, angle: 12 },
+];
+---
+
+<defs>
+	<linearGradient id="phone-rim" x2="1" y2="1">
+		<stop stop-color="#fff" /><stop offset=".38" stop-color="#79686d" />
+		<stop offset=".6" stop-color="#33292d" /><stop offset="1" stop-color="#d2bac0" />
+	</linearGradient>
+	<linearGradient id="phone-screen" x2=".4" y2="1">
+		<stop stop-color="#fff" /><stop offset="1" stop-color="#f1e6e6" />
+	</linearGradient>
+	<linearGradient id="call-icon" x2=".3" y2="1">
+		<stop stop-color="#b83c5f" /><stop offset="1" stop-color="#6e1025" />
+	</linearGradient>
+</defs>
+
+<g transform="rotate(-7 280 230)">
+	<rect x="176" y="32" width="210" height="403" rx="36" fill="#27191f" stroke="url(#phone-rim)" stroke-width="3" />
+	<rect x="173" y="28" width="208" height="400" rx="36" fill="#171315" stroke="url(#phone-rim)" stroke-width="3" />
+	<path d="M170 114v20m0 14v20m214 -37v41" stroke="#d6d0d2" stroke-width="3" stroke-linecap="round" />
+	<rect x="182" y="37" width="190" height="382" rx="28" fill="url(#phone-screen)" />
+	<rect x="248" y="44" width="58" height="14" rx="7" fill="#171315" />
+	<circle cx="297" cy="51" r="3" fill="#40383b" />
+	<path d="M263 406h28" stroke="#282326" stroke-width="4" stroke-linecap="round" />
+	<g stroke="#b83c5f" stroke-width="2.6" stroke-linecap="round">
+		{[0, 1, 2].map(i => (
+			<path class="wave" d={`M${231-i*9} ${107-i*6}q${-10-i*4} ${20+i*6} 0 ${40+i*12} M${323+i*9} ${107-i*6}q${10+i*4} ${20+i*6} 0 ${40+i*12}`} />
+		))}
+	</g>
+	<circle cx="277" cy="127" r="38" fill="url(#call-icon)" />
+	<path d="M262 107q-9 2-4 16 7 18 25 24 10 3 14-5l1-5-12-7-6 6q-9-4-13-13l6-5-6-12z" fill="#fff" />
+	{[182, 214].map((y, i) => (
+		<g>
+			<rect x="202" y={y} width="150" height="24" rx="5" fill="white" stroke="#d6cacc" />
+			<rect x="211" y={y+10} width={i ? 91 : 62} height="4" rx="2" fill="#b7a6ab" />
+		</g>
+	))}
+	<rect x="202" y="248" width="150" height="74" rx="6" stroke="#ab7987" stroke-width="1.5" stroke-dasharray="5 4" />
+	<path d="M267 285h20m-10-10v20" stroke="#83142c" stroke-width="3" stroke-linecap="round" />
+	<rect x="202" y="339" width="150" height="36" rx="18" fill="#83142c" />
+	<path d="m267 357 20-9-6 19-5-7-9-3 20-9-11 12" stroke="white" stroke-width="1.8" stroke-linejoin="round" />
+</g>
+
+{photos.map(({x, y, angle}, i) => (
+	<g class="photo">
+		<g transform={`translate(${x} ${y}) rotate(${angle})`}>
+			<rect x="-76" y="-65" width="152" height="132" rx="5" fill="#2c0713" opacity=".3" transform="translate(3 6)" />
+			<rect x="-76" y="-65" width="152" height="132" rx="5" fill="#fffafa" />
+			<g transform="translate(-67 -56)">
+				<path d="M0 0h134v99H0z" fill="#b99699" />
+				<path d="M0 0h134l-23 21H36z" fill="#f1dddd" />
+				<path d="M0 0l36 21v53L0 99z" fill="#9e767b" />
+				<path d="M36 21h75v53H36z" fill="#d6b6b4" />
+				<path d="M0 99l36-25h75l23 25z" fill="#653944" />
+				{i === 0 ? (
+					<>
+						<path d="M49 74V48a14 14 0 0 1 28 0v26" fill="#713744" />
+						<path d="M56 74V48q0-13 11-13a14 14 0 0 1 10 13v26" fill="#fae8dd" />
+						<path d="M88 33h15v29H88z" fill="#fdf6ef" />
+						<path d="M88 48h15m-8-15v29" stroke="#925b62" stroke-width="2" />
+						<path d="M56 74h21L53 99H8zm32 0h15L91 95H67z" fill="#f0b5a0" opacity=".82" />
+						<path d="M36 74V21h75v53" stroke="white" opacity=".5" />
+					</>
+				) : (
+					<>
+						<path d="M0 0h134l-23 21H36z" fill="#713744" />
+						{[0, 1, 2, 3, 4, 5].map(j => (
+							<path d={`M${j*26} 0L${36+j*15} 21v53L${j*26} 99`} stroke="#f5dbce" stroke-width="3" />
+						))}
+						<path d="M36 21h75v53H36zM0 49l36 3h75l23-5" stroke="#7a404c" stroke-width="3" />
+						<path d="M52 73V34h28v39" fill="#723e49" stroke="#f9e0d8" stroke-width="3" />
+					</>
+				)}
+			</g>
+			<circle cx="-62" cy="54" r="3" fill="#83142c" />
+			<path d="M-53 54h38" stroke="#d6d0d2" stroke-width="4" stroke-linecap="round" />
+		</g>
+	</g>
+))}

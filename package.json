@@ -9,12 +9,21 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "perf": "node scripts/performance.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "2.1.1",
     "astro": "^6.4.7",
+    "gsap": "^3.15.1",
+    "maplibre-gl": "5.24.2",
     "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright": "1.65.1",
+    "sharp": "^0.35.4"
   }
 }

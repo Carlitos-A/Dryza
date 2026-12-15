@@ -1,0 +1,95 @@
+---
+import { getImage, Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Icon from "../../shared/ui/Icon.astro";
+import "./gallery.css";
+
+interface Props {
+	label: string;
+	photos: { src: ImageMetadata; alt: string }[];
+}
+
+const { photos, label } = Astro.props;
+const count = photos.length;
+const slides = await Promise.all(photos.map(async ({ src, alt }) => {
+	const width = Math.min(src.width, Math.round(1920 * src.width / Math.max(src.width, src.height)));
+	const full = await getImage({
+		src, width, widths: [...[800, 1200, 1600].filter(w => w < width), width],
+		format: "webp", quality: 78,
+	});
+	return { src, alt, full: full.src, srcset: full.srcSet.attribute };
+}));
+const total = String(count).padStart(2, "0");
+const arrows = [{ step: -1, name: "Previous photo" }, { step: 1, name: "Next photo" }];
+---
+
+<section id="work" aria-labelledby="gallery-title" class="service-gallery" data-enter>
+	<dryza-gallery class:list={["detail-wrap", { compact: count <= 2, single: count === 1 }]}
+		role="group" aria-label={`${label} photographs`} aria-roledescription={count > 1 ? "carousel" : undefined}>
+		<div class="gallery-heading">
+			<p class="detail-label">[On site]</p>
+			<h2 id="gallery-title">Project <em>gallery.</em></h2>
+		</div>
+
+		<div class="gallery-stage" data-swipe>
+			{slides.map(({ src, alt, full, srcset }, i) => (
+				<a class="gallery-photo" data-position={i === 0 ? "current" : i === 1 ? "next" : i === count - 1 ? "previous" : "hidden"}
+					href={full} data-full-srcset={srcset} aria-label={`Enlarge photo ${i + 1} of ${count}. ${alt}`}>
+					<Image src={src} alt={alt} width={Math.min(src.width, 960)} widths={[400, 640, 720, 960, 1280]} format="webp" loading="lazy"
+						sizes="(min-width: 1280px) 660px, (min-width: 768px) 54vw, 87vw" draggable="false" />
+					<span class="zoom-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+							<path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5" />
+						</svg>
+					</span>
+				</a>
+			))}
+		</div>
+
+		{count > 1 && (
+			<>
+				<div class="gallery-controls">
+					<div class="gallery-meter">
+						<span class="gallery-count" aria-hidden="true"><b data-current>01</b> / {total}</span>
+						<span class="gallery-progress" aria-hidden="true"><span style={`--progress:${1 / count}`}></span></span>
+						<span class="sr-only" data-live aria-live="polite" aria-atomic="true"></span>
+					</div>
+					<div class="gallery-actions">
+						{arrows.map(({ step, name }) => (
+							<button type="button" data-step={step} aria-label={name}>
+								<Icon name="arrow-right" class={step === -1 ? "size-6 rotate-180" : "size-6"} />
+							</button>
+						))}
+					</div>
+				</div>
+				<div class="gallery-thumbs" role="group" aria-label="Choose a photo">
+					{slides.map(({ src, alt }, i) => (
+						<button type="button" aria-label={`Show photo ${i + 1}. ${alt}`} aria-current={i === 0 ? "true" : undefined}>
+							<Image src={src} width={144} height={112} fit="cover" format="webp" alt="" loading="lazy" />
+						</button>
+					))}
+				</div>
+			</>
+		)}
+
+		<dialog aria-label={`${label} enlarged photos`}>
+			<button type="button" data-close aria-label="Close enlarged photo" autofocus>
+				<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+					<path d="m5 5 14 14M5 19 19 5" />
+				</svg>
+			</button>
+			<div class="lightbox-photo" data-swipe></div>
+			{count > 1 && (
+				<div class="gallery-actions">
+					<button type="button" data-step="-1" aria-label="Previous photo"><Icon name="arrow-right" class="size-6 rotate-180" /></button>
+					<span class="gallery-count" aria-live="polite"><b data-current>01</b> / {total}</span>
+					<button type="button" data-step="1" aria-label="Next photo"><Icon name="arrow-right" class="size-6" /></button>
+				</div>
+			)}
+		</dialog>
+	</dryza-gallery>
+</section>
+
+<script>
+	import "./gallery";
+</script>

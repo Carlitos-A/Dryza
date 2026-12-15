@@ -1,16 +1,64 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import HeroSection from "../features/home/HeroSection.astro";
-import DesignsSection from "../features/designs/DesignsSection.astro";
-import ComparisonSection from "../features/comparison/ComparisonSection.astro";
-import TechnologySection from "../features/technology/TechnologySection.astro";
-import BenefitsSection from "../features/benefits/BenefitsSection.astro";
+import WhoWeAreSection from "../features/home/WhoWeAreSection.astro";
+import ServicesSection from "../features/services/ServicesSection.astro";
+import HowItWorks from "../features/how-it-works/HowItWorks.astro";
+import Testimonials from "../features/testimonials/Testimonials.astro";
+import ServiceArea from "../features/service-area/ServiceArea.astro";
+import PageClosing from "../features/home/PageClosing.astro";
 ---
 
 <MainLayout>
   <HeroSection />
-  <DesignsSection />
-  <ComparisonSection />
-  <!-- <TechnologySection /> -->
-  <BenefitsSection />
+  <WhoWeAreSection />
+  <ServicesSection title="Services" />
+  <HowItWorks />
+  <Testimonials />
+  <ServiceArea />
+  <PageClosing />
 </MainLayout>
+
+<script>
+  const wide = matchMedia("(min-width: 640px) and (prefers-reduced-motion: no-preference)");
+  const loadDesktopMotion = () => {
+    if (!wide.matches) return;
+    wide.removeEventListener("change", loadDesktopMotion);
+    void import("../features/home/desktopMotion");
+  };
+  wide.addEventListener("change", loadDesktopMotion);
+  loadDesktopMotion();
+
+  // Prepare the lower sections while the visitor is still reading Services.
+  // Direct links and restored scroll positions need their pin spacing immediately.
+  const loadSections = async () => {
+    const hash = location.hash;
+    await import("../features/home/scrollSections");
+    // A direct link can land before the pin spacers have been inserted.
+    if (hash === location.hash && ["#reviews", "#estimate", "#service-area"].includes(hash)) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    }
+  };
+  if (location.hash || window.scrollY > 0) {
+    void loadSections();
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void loadSections();
+    }, { rootMargin: "0px 0px 600px" });
+    for (const section of document.querySelectorAll("#services, #how-it-works, #reviews, #service-area, #estimate")) {
+      observer.observe(section);
+    }
+  }
+</script>
+
+<style is:global>
+  /* Reserve the lower sections until their controllers can measure the real layout. */
+  .js #how-it-works:has(dryza-process:not(:defined)),
+  .js #reviews:has(dryza-testimonials:not(:defined)),
+  .js #service-area:has(dryza-area:not(:defined)) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 100svh;
+  }
+</style>

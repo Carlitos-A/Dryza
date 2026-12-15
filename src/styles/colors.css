@@ -80,23 +80,19 @@
 
   /* =========================
      CHANNEL BRAND COLORS
-     Acentos de las apps del selector de canales de /contacto
-     (halo del icono activo y detalles de cada mockup)
+     Botón de contacto con texto blanco. El correo usa --color-cta.
      ========================= */
 
-  --color-brand-imessage: #34c759;
-  --color-brand-gmail: #ea4335;
-  --color-brand-whatsapp: #25d366;
-  --color-brand-instagram: #d62976;
+  --color-brand-imessage: #0066d6;
+  --color-brand-whatsapp: #08783e;
+  --color-brand-instagram: #bc2169;
 
   /* =========================
      IMESSAGE
      Colores del mockup de chat estilo Messages (iOS) de /contacto
      ========================= */
 
-  --color-imessage: #007aff;
-  --color-imessage-hover: #0066d6;
-  --color-imessage-chat: #ffffff;
+  --color-imessage: var(--color-brand-imessage);
   --color-imessage-bubble: #e9e9eb;
 
   /* =========================
@@ -107,7 +103,6 @@
   --color-whatsapp-header: #075e54;
   --color-whatsapp-chat: #ece5dd;
   --color-whatsapp-bubble: #dcf8c6;
-  --color-whatsapp-hover: #1fbd59;
 
   /* =========================
      GMAIL
@@ -115,8 +110,6 @@
      ========================= */
 
   --color-gmail-header: #404040;
-  --color-gmail-send: #0b57d0;
-  --color-gmail-send-hover: #0842a0;
 
   /* =========================
      INSTAGRAM
@@ -124,6 +117,7 @@
      ========================= */
 
   --color-instagram-bubble: #efefef;
+  --instagram-gradient: linear-gradient(135deg, #4f5bd5 0%, #962fbf 55%, var(--color-brand-instagram) 100%);
 
   /* =========================
      STATES

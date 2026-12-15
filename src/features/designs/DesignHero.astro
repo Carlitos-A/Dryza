@@ -1,146 +1,56 @@
 ---
 import PanelImage from "../../shared/ui/PanelImage.astro";
-import { getDesignBackground, getPanelImage, type PanelDesign } from "./designs";
+import Icon from "../../shared/ui/Icon.astro";
+import DesignStory from "./DesignStory.astro";
+import { getPanelImage, type PanelDesign } from "./designs";
 
 interface Props {
 	design: PanelDesign;
-	/** Posición del diseño dentro de la colección (base 0). */
 	index: number;
 	total: number;
 }
 
 const { design, index, total } = Astro.props;
-const panel = getPanelImage(design.slug);
-const background = getDesignBackground(design.slug);
 const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 ---
 
-<section
-	class="relative isolate flex min-h-svh overflow-hidden bg-neutral-950 text-white"
-	aria-labelledby="design-title"
->
-	{/* Imagen de ambiente de fondo, misma idea que el hero de la home:
-	    <img> plano porque el proyecto no usa Sharp (ver PanelImage). */}
-	<div class="absolute inset-0 -z-20" aria-hidden="true">
-		<img
-			src={background.src}
-			alt=""
-			width={background.width}
-			height={background.height}
-			loading="eager"
-			fetchpriority="high"
-			decoding="async"
-			class="design-hero-bg h-full w-full object-cover"
-		/>
+<section aria-labelledby="design-title" class="mx-auto max-w-7xl px-5 pt-22 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32">
+	<div class="mb-6 flex items-center justify-between border-b border-white/15 pb-2 sm:mb-9">
+		<a href="/disenos/" class="inline-flex min-h-11 items-center gap-3 text-sm font-semibold hover:text-primary-200">
+			<Icon name="grid" class="size-4 text-primary-300" /> All panels
+		</a>
+		<span class="text-sm tracking-[.2em] text-primary-200 tabular-nums">{position}</span>
 	</div>
-
-	{/* Veladuras oscuras para que el texto y el panel respiren sobre la foto */}
-	<div
-		class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(12,9,10,0.62)_0%,rgba(12,9,10,0.42)_34%,rgba(12,9,10,0.55)_67%,rgba(12,9,10,0.9)_100%)]"
-		aria-hidden="true"
-	>
-	</div>
-
-	{/* Fundido final que asienta el hero hacia el negro de la historia */}
-	<div
-		class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-b from-transparent to-neutral-950 sm:h-48"
-		aria-hidden="true"
-	>
-	</div>
-
-	<div
-		class="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-5 pb-16 pt-32 text-center sm:px-8 sm:pt-36 lg:px-10"
-	>
-		<p
-			class="design-hero-enter mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-white/80 sm:text-sm"
-			style="--enter-delay: 0ms;"
-		>
-			<span class="h-px w-7 bg-primary-300"></span>
-			Panel Collection · {position}
-			<span class="h-px w-7 bg-primary-300"></span>
-		</p>
-
-		<h1
-			id="design-title"
-			class="design-hero-enter text-balance text-5xl font-semibold leading-[1.04] tracking-[-0.035em] drop-shadow-sm sm:text-6xl lg:text-7xl"
-			style="--enter-delay: 90ms;"
-		>
-			{design.name}
-		</h1>
-
-		<p
-			class="design-hero-enter mt-4 text-xs font-semibold uppercase tracking-[0.28em] text-primary-200 sm:text-sm"
-			style="--enter-delay: 180ms;"
-		>
-			{design.tag}
-		</p>
-
-		{/* El panel como protagonista, con halo rojo detrás (mismo lenguaje
-		    que el glow de las tarjetas de la colección) */}
-		<div
-			class="design-hero-enter relative mt-10 w-full max-w-md sm:max-w-xl lg:max-w-2xl"
-			style="--enter-delay: 280ms;"
-		>
-			<span aria-hidden="true" class="design-hero-glow" />
-			<PanelImage
-				src={panel}
-				alt={`Panel decorativo ${design.name}`}
-				fit="contain"
-				class="design-hero-art relative z-10 aspect-4/3 p-2 drop-shadow-[0_32px_48px_rgba(0,0,0,0.6)] sm:p-4"
-			/>
+	<div class="grid items-center gap-6 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8">
+		<div class="lg:self-end">
+			<p class="text-[.68rem] font-bold uppercase tracking-[.28em] text-primary-300">[{design.tag}]</p>
+			<h1 id="design-title" class="mt-4 font-serif text-[clamp(2.75rem,13vw,5.5rem)] leading-[.95] tracking-[-.055em] lg:text-[clamp(3rem,6.1vw,5.5rem)]">{design.name}</h1>
 		</div>
+		<label class="sample relative grid aspect-[6/5] max-h-[31rem] w-full cursor-zoom-in place-items-center overflow-hidden bg-transparent lg:col-start-2 lg:row-span-2 lg:row-start-1">
+			<input type="checkbox" class="peer sr-only" data-magnify aria-label={`Magnify the ${design.name} texture`} />
+			<PanelImage src={getPanelImage(design.slug)} alt={design.alt} fit="contain"
+				widths={[400, 640, 800, 1152, 1400]} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 98vw"
+				loading="eager" quality={90} class="absolute inset-0 origin-[35%_35%] motion-safe:transition-transform motion-safe:duration-500 peer-checked:scale-[2.5]" />
+			<span aria-hidden="true" class="absolute right-3 bottom-3 grid size-11 place-items-center border border-white/50 bg-neutral-950/85 text-2xl font-light peer-checked:before:content-['−'] before:content-['+']"></span>
+		</label>
+		<div class="lg:self-start"><DesignStory design={design} /></div>
 	</div>
 </section>
 
+<script>
+	// Keep the initial image small. The enlarged view needs the full relief detail.
+	const zoom = document.querySelector<HTMLInputElement>("[data-magnify]");
+	const image = zoom?.parentElement?.querySelector("img");
+	if (zoom && image) {
+		const loadDetail = () => {
+			if (zoom.checked) image.sizes = "1400px";
+		};
+		zoom.addEventListener("change", loadDetail, { once: true });
+		loadDetail();
+	}
+</script>
+
 <style>
-	/* Entrada escalonada al cargar la página; sin JS y desactivada por completo
-	   cuando el usuario prefiere movimiento reducido. */
-	.design-hero-enter {
-		animation: design-hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-		animation-delay: var(--enter-delay, 0ms);
-	}
-
-	@keyframes design-hero-rise {
-		from {
-			opacity: 0;
-			transform: translateY(1.75rem);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
-	/* La foto de fondo entra con un zoom muy suave que se asienta. */
-	.design-hero-bg {
-		animation: design-hero-settle 2.4s ease-out both;
-	}
-
-	@keyframes design-hero-settle {
-		from {
-			transform: scale(1.06);
-		}
-		to {
-			transform: none;
-		}
-	}
-
-	/* Halo radial rojo fijo detrás del panel. */
-	.design-hero-glow {
-		position: absolute;
-		inset: -18%;
-		z-index: 0;
-		background: radial-gradient(
-			circle at 50% 50%,
-			color-mix(in srgb, var(--color-primary-500) 45%, transparent),
-			transparent 68%
-		);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.design-hero-enter,
-		.design-hero-bg {
-			animation: none;
-		}
-	}
+	.sample:has(:focus-visible) { outline: 2px solid var(--color-primary-200); outline-offset: 4px; }
+	.sample:has(:checked) { cursor: zoom-out; }
 </style>

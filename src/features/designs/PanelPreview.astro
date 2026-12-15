@@ -1,0 +1,78 @@
+---
+import PanelImage from "../../shared/ui/PanelImage.astro";
+import Icon from "../../shared/ui/Icon.astro";
+import { getPanelImage } from "./designs";
+---
+
+<a href="/disenos/" class="preview relative isolate block overflow-hidden bg-transparent text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-200 lg:col-span-2">
+	<div class="samples" aria-hidden="true">
+		{["aura", "rio", "diamonds"].map(slug => (
+			<PanelImage src={getPanelImage(slug)} alt="" fit="contain" widths={[160, 240, 360, 480, 720]}
+				sizes="(min-width: 1280px) 348px, (min-width: 1024px) 29vw, 45vw" />
+		))}
+	</div>
+	<div class="caption">
+		<span class="kicker">[Launching now]</span>
+		<h3 class="font-serif">Decorative <em>panels</em></h3>
+		<span class="explore">Explore designs <Icon name="arrow-right" class="size-4 -rotate-45" /></span>
+	</div>
+</a>
+
+<style>
+	.preview {
+		container-type: inline-size;
+	}
+	.caption {
+		position: absolute;
+		inset: 0;
+		padding: 7%;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+	.kicker {
+		font-size: clamp(.62rem, 3cqi, .75rem);
+		color: var(--color-primary-100);
+		letter-spacing: .2em;
+		font-weight: 700;
+		text-transform: uppercase;
+	}
+	h3 {
+		font-size: clamp(1.12rem, 9cqi, 2.4rem);
+		line-height: .95;
+		letter-spacing: -.04em;
+		margin-top: auto;
+	}
+	em { display: block; }
+	.explore {
+		display: none;
+		align-items: center;
+		gap: .6rem;
+		width: fit-content;
+		min-height: 2.75rem;
+		font-size: .9rem;
+		font-weight: 600;
+	}
+	.samples {
+		position: absolute;
+		inset: 21% 8% 32%;
+	}
+	.samples :global(img) {
+		position: absolute;
+		inset: 0;
+		filter: drop-shadow(-3px 5px 5px var(--color-neutral-950));
+	}
+	.samples :global(img:first-child) { translate: -23% -2%; rotate: -12deg; }
+	.samples :global(img:last-child) { translate: 23% 7%; rotate: 11deg; }
+	@media (min-width: 64rem) {
+		.caption { padding: 5%; }
+		.samples { inset: 10% 9% 10% 49%; }
+		h3 { font-size: 7.7cqi; margin-block: auto; }
+		.explore { display: inline-flex; }
+	}
+	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+		.samples :global(img) { transition: translate .55s cubic-bezier(.22,1,.36,1); }
+		.preview:is(:hover, :focus-visible) .samples :global(img:first-child) { translate: -30% -6%; }
+		.preview:is(:hover, :focus-visible) .samples :global(img:last-child) { translate: 30% 12%; }
+	}
+</style>

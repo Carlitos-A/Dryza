@@ -1,0 +1,57 @@
+---
+const rows = [101, 72, 123, 85, 110];
+---
+
+<defs>
+	<linearGradient id="paper-light" x2=".6" y2="1">
+		<stop stop-color="#fff" /><stop offset="1" stop-color="#f6e7e6" />
+	</linearGradient>
+	<linearGradient id="time-badge" x2=".7" y2="1">
+		<stop stop-color="#b83c5f" /><stop offset="1" stop-color="#6e1025" />
+	</linearGradient>
+</defs>
+
+<g transform="rotate(-9 270 231)">
+	<rect x="132" y="55" width="267" height="352" rx="6" fill="#83142c" stroke="#d16b85" />
+	<path d="M155 55V42q0-5 5-5h85l25 18" fill="#bb4462" />
+</g>
+<rect x="139" y="57" width="278" height="352" rx="5" fill="#d6b7bc" transform="rotate(9 278 233)" />
+<g transform="rotate(3 270 230)">
+	<path d="M133 39h232l42 42v333H133z" fill="url(#paper-light)" />
+	<path d="M365 39v42h42" fill="#e2c6c8" />
+	<path d="m365 81 42 20V81" fill="#5f2639" opacity=".1" />
+	<g fill="#83142c">
+		<path d="m160 91 16-14 16 14v12h-6V93l-10-9-10 9v10h-6zm12 3h8v9h-8z" />
+		<text x="203" y="103" font-family="Georgia, serif" font-size="31" letter-spacing="-1.2">Estimate</text>
+	</g>
+	<path d="M160 125h217" stroke="#83142c" stroke-width="2" />
+	{rows.map((width, i) => (
+		<g transform={`translate(160 ${150+i*32})`}>
+			<path d="M0 11h217" stroke="#cdbabc" />
+			<g class="estimate-row" fill="#947d81">
+				<rect width={width} height="6" rx="3" y="-6" />
+				<rect x={i % 2 ? 173 : 160} width={i % 2 ? 44 : 57} height="6" rx="3" y="-6" />
+			</g>
+		</g>
+	))}
+	<g class="estimate-row" fill="#83142c">
+		<rect x="160" y="301" width="48" height="8" rx="4" />
+		<rect x="303" y="301" width="74" height="8" rx="4" />
+	</g>
+	<path d="M160 367h92" stroke="#9b8286" />
+	<path class="signature" d="M160 361q50-61 28-16t13 5q-4 26 12 3-4 13 10 5l17-2" stroke="#824552" stroke-width="2.4" stroke-linecap="round" />
+	<g transform="translate(345 360) rotate(-16)">
+		<circle class="seal" r="31" fill="#83142c" />
+		<path class="check" d="m-15 0 10 11L17-10" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+	</g>
+</g>
+<g transform="translate(425 127)">
+	<g class="badge">
+		<circle r="74" fill="#471321" opacity=".25" cy="7" />
+		<circle r="73" fill="url(#time-badge)" stroke="#e397aa" stroke-width="2" />
+		<circle r="65" stroke="#f8e1e7" opacity=".42" />
+		<circle cy="-25" r="20" stroke="white" stroke-width="2.5" />
+		<path class="hands" d="M0-39v14l10 6" stroke="white" stroke-width="3.2" stroke-linecap="round" />
+		<text fill="white" y="41" font-family="Georgia, serif" font-size="50" text-anchor="middle" letter-spacing="-2">24h</text>
+	</g>
+</g>

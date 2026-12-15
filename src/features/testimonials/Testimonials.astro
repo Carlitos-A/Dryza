@@ -1,0 +1,70 @@
+---
+import avatar from "../../assets/images/customer-avatar.svg";
+import "./testimonials.css";
+
+const reviews = [
+    {
+        name: "Sarah M.",
+        project: "Kitchen Range Hood Install",
+        quote: "They swapped out our old island hood for a new stainless one. Handled the wiring, ductwork, and patched the ceiling. Looks great and no mess left behind.",
+        image: avatar.src
+    },
+    {
+        name: "Mike T.",
+        project: "Courthouse Remodel – Waynesboro",
+        quote: "During demo they found framing and drywall issues that weren’t in the original scope. They brought it up right away and fixed it before finishing. No shortcuts.",
+        image: avatar.src
+    },
+    {
+        name: "Jessica R.",
+        project: "Deck Rebuild",
+        quote: "Old deck was shot. They tore it out, beefed up the framing, new boards and railing. Done in a day. Solid work.",
+        image: avatar.src
+    },
+    {
+        name: "David L.",
+        project: "Commercial Ceiling – Fort Stewart",
+        quote: "Did the black acoustic ceiling and drywall around our LED lights at the coffee shop. Looks modern, clean lines. Good crew.",
+        image: avatar.src
+    },
+    {
+        name: "Karen P.",
+        project: "Flooring & Termite Repair – Warrenton",
+        quote: "Thought it was just new floors, but they found termite damage and rebuilt the subfloor. No shortcuts. Honest work and looks awesome.",
+        image: avatar.src
+    },
+] as const;
+---
+
+<section id="reviews" aria-labelledby="reviews-title">
+	<dryza-testimonials>
+		<div class="reviews-backdrop">
+			<div class="reviews-intro">
+				<p class="reviews-label">[REVIEWS]</p>
+				<p class="reviews-support">A few words from the people we've worked with.</p>
+			</div>
+			<h2 id="reviews-title">What our <span>customers</span> <em>are saying</em></h2>
+		</div>
+
+		<ol class="reviews-list" role="list">
+			{reviews.map(({ name, project, quote, image }, index) => (
+				<li>
+					<figure class="review">
+						<div class="review-top" aria-hidden="true">
+							<span class="quote-mark">“</span>
+							<span class="review-index">/{String(index + 1).padStart(3, "0")}</span>
+						</div>
+						<blockquote><p>{quote}</p></blockquote>
+						<figcaption>
+							<img src={image} alt="" width="52" height="52" decoding="async" />
+							<div>
+								<p class="review-name">{name}</p>
+								<p class="review-project">{project}</p>
+							</div>
+						</figcaption>
+					</figure>
+				</li>
+			))}
+		</ol>
+	</dryza-testimonials>
+</section>

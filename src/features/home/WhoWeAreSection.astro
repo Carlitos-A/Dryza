@@ -1,0 +1,238 @@
+---
+import { Image } from "astro:assets";
+import { getHeroSlideImage, getServiceImages } from "../services/services";
+import drywallImage from "../../assets/images/hero-slides/drywall.png";
+import detailsImage from "../../assets/images/hero-slides/details.png";
+
+const framingImage = getServiceImages("framing").find(photo => photo.filename === "1.jpg")?.src
+	?? getHeroSlideImage("framing");
+---
+
+<section
+	id="who-we-are"
+	aria-labelledby="who-we-are-title"
+	class="who-section relative isolate scroll-mt-20 overflow-hidden bg-neutral-950 text-white sm:scroll-mt-24 lg:scroll-mt-28"
+	data-who-section
+>
+	<div class="who-grid absolute inset-0 -z-20" aria-hidden="true"></div>
+	<div class="who-glow absolute -right-24 top-10 -z-10 size-80 rounded-full" aria-hidden="true"></div>
+
+	<div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-[0.92fr_1.08fr] lg:gap-18 lg:px-12 lg:py-36">
+		<div class="relative z-10">
+			<div class="who-eyebrow flex items-center gap-4" data-who-copy>
+				<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">[About]</span>
+				<span class="h-px w-10 bg-white/25"></span>
+			</div>
+
+			<h2
+				id="who-we-are-title"
+				class="mt-7 font-serif text-[clamp(3.8rem,7vw,7rem)] leading-[0.82] tracking-[-0.055em]"
+				data-who-title
+			>
+				<span class="who-title-line block overflow-hidden">
+					<span class="block">Who</span>
+				</span>
+				<span class="who-title-line block overflow-hidden">
+					<span class="block pl-[0.55em]"><em>we</em> are</span>
+				</span>
+			</h2>
+
+			<div class="mt-9 max-w-xl" data-who-copy>
+				<p class="who-lead text-balance font-serif text-[clamp(1.65rem,3vw,2.35rem)] leading-[1.12] text-primary-300">
+					We turn structure into <span>finished spaces</span> with precision.
+				</p>
+				<p class="mt-5 max-w-lg text-base leading-7 text-white/30 sm:text-lg">
+					Dryza Panels LLC delivers quality from the first frame to the final detail — for residential, commercial and government projects throughout Georgia and South Carolina.
+				</p>
+			</div>
+
+		</div>
+
+		<div class="who-visual relative min-h-128 sm:min-h-[40rem] lg:min-h-[38rem]" data-who-visual>
+			<div class="who-photo-stack absolute inset-0" role="group" aria-label="Dryza project photos">
+				<div class="absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-card>
+					<figure class="who-print who-print--drywall" data-who-print>
+						<Image
+							src={framingImage}
+							alt="Metal stud wall beneath exposed ceiling framing"
+							widths={[320, 480, 576, 768, 960, 1280]}
+							sizes="(min-width: 1024px) 34vw, 74vw"
+							format="webp"
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<figcaption>02 <span>/</span> Drywall</figcaption>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
+				<div class="absolute left-0 top-[25%] z-20 w-[69%]" data-who-card>
+					<figure class="who-print who-print--finishing" data-who-print>
+						<Image
+							src={drywallImage}
+							alt="Taped drywall joints in a room under construction"
+							widths={[320, 480, 576, 768, 960, 1280]}
+							sizes="(min-width: 1024px) 34vw, 74vw"
+							format="webp"
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<figcaption>03 <span>/</span> Finishing</figcaption>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
+				<div class="absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-card>
+					<figure class="who-print who-print--framing" data-who-print>
+						<Image
+							src={detailsImage}
+							alt="Painted blue and yellow walls above a row of lockers"
+							widths={[320, 480, 576, 768, 960, 1280]}
+							sizes="(min-width: 1024px) 34vw, 74vw"
+							format="webp"
+							loading="lazy"
+							class="who-print-image"
+						/>
+						<span class="who-reflection" aria-hidden="true"></span>
+					</figure>
+				</div>
+			</div>
+
+
+			<div class="who-tag absolute bottom-8 right-[-0.25rem] z-30 border border-white/15 bg-neutral-950/90 px-5 py-4 backdrop-blur-md sm:right-[-1.5rem]" data-who-tag>
+				<span class="block text-[0.58rem] font-bold uppercase tracking-[0.28em] text-primary-300">Our scope</span>
+				<span class="mt-2 block max-w-40 font-serif text-lg leading-tight text-white">Frame. Drywall. Finish.</span>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.who-section {
+		background:
+			radial-gradient(circle at 78% 38%, rgba(186, 17, 52, 0.09), transparent 22rem),
+			#0a0a0c;
+	}
+
+	.who-grid {
+		opacity: 0.32;
+		background-image:
+			linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+		background-size: 4.5rem 4.5rem;
+		mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+	}
+
+	.who-glow {
+		background: radial-gradient(closest-side, rgba(186, 17, 52, 0.16), transparent);
+	}
+
+	.who-title-line {
+		line-height: 0.82;
+	}
+
+	.who-photo-stack {
+		perspective: 1200px;
+	}
+
+	.who-print {
+		position: relative;
+		overflow: hidden;
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0.55rem 0.55rem 2rem;
+		border: 1px solid rgba(255, 255, 255, 0.72);
+		background: #f3f0e9;
+		box-shadow:
+			0 2px 3px rgba(0, 0, 0, 0.2),
+			0 14px 28px rgba(0, 0, 0, 0.28),
+			0 32px 64px rgba(0, 0, 0, 0.24);
+		transform-origin: center;
+	}
+
+	.who-print--drywall {
+		transform: rotate(8deg);
+		--float-time: 3.4s;
+		--float-phase: -0.6s;
+	}
+
+	.who-print--finishing {
+		transform: rotate(-7deg);
+		--float-time: 3.9s;
+		--float-phase: -4.5s;
+	}
+
+	.who-print--framing {
+		transform: rotate(3deg);
+		--float-time: 3s;
+		--float-phase: -1.8s;
+	}
+
+	@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+		.who-print {
+			animation: float-photo var(--float-time) ease-in-out var(--float-phase) infinite alternate paused;
+		}
+
+		.who-visual.is-floating .who-print {
+			animation-play-state: running;
+		}
+	}
+
+	@keyframes float-photo {
+		from { translate: 0 min(1.5vw, 8px); }
+		to { translate: 0 max(-1.5vw, -8px); }
+	}
+
+	.who-reflection {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		transform: translateX(-100%);
+		background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.2) 48%, transparent 62%);
+	}
+
+	.who-print-image {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.who-print figcaption {
+		position: absolute;
+		bottom: 0.58rem;
+		left: 0.65rem;
+		color: rgba(26, 25, 24, 0.72);
+		font-size: 0.55rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.who-print figcaption span {
+		padding-inline: 0.25rem;
+		color: #ba1134;
+	}
+
+	.who-orbit::after {
+		content: "";
+		position: absolute;
+		inset: -0.45rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 9999px;
+	}
+
+	@media (max-width: 639px) {
+		.who-grid {
+			background-size: 3.25rem 3.25rem;
+		}
+
+		.who-visual {
+			margin-inline: -0.25rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.who-orbit {
+			animation: none;
+		}
+	}
+</style>

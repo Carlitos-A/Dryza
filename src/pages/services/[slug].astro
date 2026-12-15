@@ -1,0 +1,104 @@
+---
+import { Image, getImage } from "astro:assets";
+import MainLayout from "../../layouts/MainLayout.astro";
+import PageClosing from "../../features/home/PageClosing.astro";
+import { contactHrefForPath } from "../../features/contact/contact";
+import Icon from "../../shared/ui/Icon.astro";
+import PanelImage from "../../shared/ui/PanelImage.astro";
+import { getPanelImage } from "../../features/designs/designs";
+import ServiceGallery from "../../features/services/ServiceGallery.astro";
+import GeneralFaq from "../../features/services/GeneralFaq.astro";
+import {
+	services, getHeroSlideImage, getServiceImages, serviceHref, type Service,
+} from "../../features/services/services";
+import "../../features/services/detail.css";
+
+export function getStaticPaths() {
+	return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const { label, key } = service;
+const cover = getHeroSlideImage(key);
+const preview = await getImage({ src: cover, width: 1200, height: 630, fit: "cover", format: "jpg" });
+const photos = getServiceImages(key).map(({ src, filename }, index) => ({
+	src, alt: service.photoAlts?.[filename] ?? `${label} project photo ${index + 1}`,
+}));
+const lastSpace = label.lastIndexOf(" ");
+const related = service.related
+	.map(key => services.find(item => item.key === key))
+	.filter((item): item is Service => !!item && item.key !== key);
+---
+
+<MainLayout title={`${service.title} in Augusta, GA | Dryza`} description={service.seo} image={preview.src} service={label}>
+	<main class="service-detail">
+		<section class="service-hero" aria-labelledby="service-title">
+			<Image src={cover} alt={service.imageAlt} widths={[768, 1280, 1600, 1874]} sizes="100vw"
+				format="webp" loading="eager" fetchpriority="high" class="hero-image" />
+			<div class="detail-wrap">
+				<div class="hero-info">
+					<h1 id="service-title">
+						{lastSpace > 0 ? <>{label.slice(0, lastSpace + 1)}<span>{label.slice(lastSpace + 1)}</span></> : label}
+					</h1>
+					<p class="summary">{service.summary}</p>
+				</div>
+				<div class="hero-links">
+					<a href={contactHrefForPath(Astro.url.pathname)} class="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:text-base">
+						Get a free estimate
+						<span class="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5">
+							<Icon name="arrow-right" class="size-5" />
+						</span>
+					</a>
+					{photos.length > 0 && (
+						<a class="gallery-link" href="#work">
+							<span class="peek-prints">
+								{photos.slice(0, 2).map(({ src }) => (
+									<Image src={src} width={120} height={144} fit="cover" alt="" />
+								))}
+							</span>
+							View gallery <Icon name="arrow-right" class="size-5 rotate-90 text-primary-300" />
+						</a>
+					)}
+				</div>
+			</div>
+		</section>
+
+		<section id={photos.length ? undefined : "work"} class="detail-wrap detail-block overview" aria-labelledby="overview-title" data-enter>
+			<div>
+				<h2 id="overview-title">{service.heading}</h2>
+				<p class="detail-body">{service.intro}</p>
+			</div>
+			<div class="service-copy">
+				<h3>{service.subheading}</h3>
+				{service.paragraphs.map(text => <p class="detail-body">{text}</p>)}
+				<p class="service-tip">{service.tip}</p>
+			</div>
+			{related.length > 0 && (
+				<nav class="related-links" aria-label="Related services">
+					{related.map(item => (
+						<a href={serviceHref(item)}>
+							<Image src={getHeroSlideImage(item.key)} alt="" width={48} height={48}
+								densities={[1, 2]} fit="cover" format="webp" loading="lazy" class="size-12 shrink-0" />
+							<span>{item.label}</span>
+							<Icon name="arrow-right" class="size-4 shrink-0 -rotate-45 text-primary-300" />
+						</a>
+					))}
+				{key === "ceilings" && (
+					<a href="/disenos/">
+						<span class="size-12 shrink-0 bg-transparent">
+							<PanelImage src={getPanelImage("aura")} alt="" widths={[72, 144]} sizes="72px" />
+						</span>
+						<span>Decorative panels <span class="block text-xs text-primary-200">New collection</span></span>
+						<Icon name="arrow-right" class="size-4 shrink-0 -rotate-45 text-primary-300" />
+					</a>
+				)}
+				</nav>
+			)}
+		</section>
+
+		{photos.length > 0 && <ServiceGallery photos={photos} label={label} />}
+		<GeneralFaq />
+		<PageClosing service={label} />
+	</main>
+</MainLayout>

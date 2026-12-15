@@ -3,3 +3,4 @@ allowBuilds:
   sharp: true
 minimumReleaseAgeExclude:
   - astro@6.4.7
+  - maplibre-gl@5.24.2
