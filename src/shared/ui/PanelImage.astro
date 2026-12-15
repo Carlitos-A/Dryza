@@ -9,6 +9,7 @@ interface Props {
 	class?: string;
 	/** How the transparent panel render fills its frame. */
 	widths?: number[];
+	quality?: number;
 	sizes?: string;
 	loading?: "eager" | "lazy";
 	fit?: "cover" | "contain";
@@ -36,7 +37,7 @@ const isSvg = src?.format === "svg";
 			/>
 		) : (
 			<Image src={src} alt={alt} class={imageClass} loading={loading}
-				widths={widths} sizes={sizes} format="webp" />
+				widths={widths} sizes={sizes} quality={Astro.props.quality} format="webp" />
 		)
 	) : (
 		<div
