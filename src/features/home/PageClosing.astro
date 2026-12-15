@@ -1,19 +1,17 @@
 ---
 import Icon from "../../shared/ui/Icon.astro";
-import { contact, quickReplies } from "../contact/contact";
+import { channels, contact, estimateFor } from "../contact/contact";
 
 interface Props { service?: string }
 const { service } = Astro.props;
-const estimate = service
-	? `Hi Dryza! I'd like a free estimate for ${service.toLowerCase()}.`
-	: quickReplies[0];
-const channels = [
-	{ icon: "whatsapp", label: "WhatsApp", action: "Open WhatsApp", url: `https://wa.me/${contact.whatsappNumber}?text=` },
-	{ icon: "imessage", label: "iMessage", action: "Open iMessage", url: `sms:${contact.smsNumber}?&body=` },
-	{ icon: "gmail", label: "Email", action: "Write an email", url: `mailto:${contact.email}?subject=Free%20estimate&body=` },
-	{ icon: "instagram", label: "Instagram", action: "Open Instagram", url: `https://ig.me/m/${contact.instagramUser}` },
+const estimate = estimateFor(service);
+const closingChannels = [
+	{ icon: "whatsapp", ...channels.whatsapp },
+	{ icon: "imessage", ...channels.imessage },
+	{ icon: "gmail", label: "Email", action: "Open email app", url: `mailto:${contact.email}?subject=Free%20estimate&body=` },
+	{ icon: "instagram", ...channels.instagram },
 ] as const;
-const initialChannel = channels[0];
+const initialChannel = closingChannels[0];
 ---
 
 <section
@@ -69,7 +67,7 @@ const initialChannel = channels[0];
 			<fieldset class="@container mb-5 min-w-0" hidden>
 				<legend class="mb-3 text-sm font-medium text-neutral-200">Choose how to contact us</legend>
 				<div class="grid grid-cols-2 gap-2 @min-[18rem]:grid-cols-4 @min-[18rem]:gap-1 @min-[23rem]:gap-2">
-					{channels.map(({ icon, label, action, url }) => (
+					{closingChannels.map(({ icon, label, action, url }) => (
 						<label class="relative cursor-pointer">
 							<input
 								type="radio"
@@ -106,12 +104,13 @@ const initialChannel = channels[0];
 			<a
 				href={initialChannel.url + encodeURIComponent(estimate)}
 				data-contact-send
+				data-channel={initialChannel.icon}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="group mt-5 flex min-h-13 items-center justify-center gap-3 rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-center text-base font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+				class="group mt-5 flex min-h-13 items-center justify-center gap-3 rounded-full py-2.5 pl-7 pr-2.5 text-center text-base font-bold tracking-wide text-white shadow-lg transition duration-200 ease-out motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
 			>
 				<span data-send-label>{initialChannel.action}</span>
-				<span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5">
+				<span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none">
 					<Icon name="arrow-right" class="size-5" />
 				</span>
 			</a>
@@ -138,14 +137,20 @@ const initialChannel = channels[0];
 
 		const updateAction = () => {
 			const channel = selected();
-			if (!channel) return;
+			if (status) status.textContent = "";
+			send.dataset.channel = channel?.value ?? "";
+			send.setAttribute("aria-disabled", String(!channel));
+			if (!channel) {
+				send.removeAttribute("href");
+				label.textContent = "Choose a contact method";
+				return;
+			}
 
 			const { url, action } = channel.dataset;
 			if (!url || !action) return;
 			send.href = channel.value === "instagram" ? url : url + encodeURIComponent(draft());
 			send.target = url.startsWith("https://") ? "_blank" : "_self";
 			label.textContent = action;
-			if (status) status.textContent = "";
 		};
 
 		selector.hidden = false;
@@ -167,6 +172,26 @@ const initialChannel = channels[0];
 </script>
 
 <style>
+	[data-contact-send] {
+		--button-color: var(--color-cta);
+		background-color: var(--button-color);
+		--tw-shadow-color: color-mix(in srgb, var(--button-color) 30%, transparent);
+	}
+
+	[data-channel="imessage"] { --button-color: var(--color-brand-imessage); }
+	[data-channel="whatsapp"] { --button-color: var(--color-brand-whatsapp); }
+	[data-channel="instagram"] { --button-color: var(--color-brand-instagram); }
+
+	[data-contact-send][href]:is(:hover, :focus-visible) {
+		background-color: color-mix(in srgb, var(--button-color) 85%, black);
+	}
+
+	[data-contact-send][aria-disabled="true"] {
+		cursor: not-allowed;
+		translate: none;
+		box-shadow: none;
+	}
+
 	.contact-detail {
 		display: flex;
 		align-items: center;

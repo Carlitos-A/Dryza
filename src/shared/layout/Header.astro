@@ -6,7 +6,7 @@ import { services, serviceHref } from "../../features/services/services";
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const current = (href: string) => pathname === (href.replace(/\/$/, "") || "/") ? "page" : undefined;
 const isService = pathname.startsWith("/services/");
-const contactHref = isService ? "#estimate" : contactHrefForPath(pathname);
+const contactHref = contactHrefForPath(pathname);
 
 const secondaryLinks = [
 	{ href: "/#who-we-are", path: "/#who-we-are", label: "About" },

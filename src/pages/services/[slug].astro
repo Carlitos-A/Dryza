@@ -2,7 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import MainLayout from "../../layouts/MainLayout.astro";
 import PageClosing from "../../features/home/PageClosing.astro";
-import { contact } from "../../features/contact/contact";
+import { contact, contactHrefForPath } from "../../features/contact/contact";
 import Icon from "../../shared/ui/Icon.astro";
 import ServiceGallery from "../../features/services/ServiceGallery.astro";
 import {
@@ -45,7 +45,7 @@ const related = service.related
 					<p class="summary">{service.summary}</p>
 				</div>
 				<div class="hero-links">
-					<a href="#estimate" class="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:text-base">
+					<a href={contactHrefForPath(Astro.url.pathname)} class="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-cta py-2.5 pl-7 pr-2.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-cta/30 transition duration-300 ease-out hover:bg-cta-hover hover:shadow-xl hover:shadow-cta/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none sm:text-base">
 						Get a free estimate
 						<span class="grid size-9 place-items-center rounded-full bg-white/15 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5">
 							<Icon name="arrow-right" class="size-5" />
