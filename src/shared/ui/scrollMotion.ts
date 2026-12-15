@@ -27,7 +27,7 @@ export function refreshScrollLayout(root: HTMLElement, signal: AbortSignal, view
 	// Sized images reserve their space. Only late fonts or actual box changes
 	// need another pass through every pinned timeline.
 	document.fonts.addEventListener("loadingdone", schedule, { signal });
-	for (const image of root.querySelectorAll("img:not([width]), img:not([height])")) {
+	for (const image of root.querySelectorAll<HTMLImageElement>("img:not([width]), img:not([height])")) {
 		if (!image.complete) image.addEventListener("load", schedule, { once: true, signal });
 	}
 	if (viewport) {
