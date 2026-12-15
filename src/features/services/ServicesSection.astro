@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import PanelPreview from "../designs/PanelPreview.astro";
 import { getHeroSlideImage, getServiceImages, serviceHref, services } from "./services";
 
 interface Props {
@@ -58,6 +59,7 @@ const { title } = Astro.props;
 					</a>
 				);
 			})}
+			<PanelPreview />
 		</dryza-services>
 	</div>
 </section>
@@ -84,7 +86,7 @@ const { title } = Astro.props;
 	function bindCards(grid: HTMLElement, reduced: boolean) {
 		const controller = new AbortController();
 		const { signal } = controller;
-		for (const card of grid.querySelectorAll("a")) {
+		for (const card of grid.querySelectorAll<HTMLAnchorElement>(".service-card")) {
 			const tl = cardTimeline(card, reduced);
 			const open = () => tl.play();
 			const close = () => tl.reverse();

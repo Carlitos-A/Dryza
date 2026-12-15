@@ -45,6 +45,7 @@ try {
       }
       if (route === "/") {
         assert.equal(result.slides, 1, "Only the first slide should be loaded on entry");
+        assert.equal(await page.locator('#services a[href="/disenos/"]').count(), 1);
         if (mobile) {
           await page.click("[data-menu-button]");
           assert.equal(await page.getAttribute("[data-menu-button]", "aria-expanded"), "true");
@@ -60,6 +61,22 @@ try {
         await page.locator("#service-area").scrollIntoViewIfNeeded();
         await page.locator(".area-static").evaluate(img => img.decode());
         assert.equal(await page.locator(".area-tiles canvas").count(), 0);
+      }
+      if (route === "/disenos/") {
+        const designs = page.locator('main a[href^="/disenos/"]');
+        assert.equal(await designs.count(), 5);
+        const slider = page.locator("[data-compare-range]");
+        await slider.press("ArrowRight");
+        assert.equal(await slider.getAttribute("aria-valuetext"), "51% original ceiling");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await designs.filter({ hasText: "Río" }).click();
+        await page.waitForURL("**/disenos/rio/");
+        const zoom = page.getByRole("checkbox", { name: /Magnify/ });
+        await zoom.press("Space");
+        assert(await zoom.isChecked());
+        await page.getByRole("link", { name: "Ask about availability" }).click();
+        await page.waitForURL("**/contacto?design=rio");
+        await page.waitForFunction(() => document.querySelector("#contact-message")?.value.includes("Río"));
       }
       if (route === "/services/flooring/") {
         const activate = locator => mobile ? locator.tap() : locator.click();

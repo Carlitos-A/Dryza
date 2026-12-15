@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/", "/services/metal-framing/", "/disenos/diamonds/"],
+      "url": ["/", "/services/metal-framing/", "/disenos/", "/disenos/diamonds/"],
       "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance"] }
     },
