@@ -12,12 +12,12 @@ import type { ImageMetadata } from "astro";
 // de compilación: no admite variables ni interpolación dentro de `glob()`.
 
 const beforeImages = import.meta.glob<{ default: ImageMetadata }>(
-	"../../assets/images/before/*.{svg,png,jpg,jpeg,webp,avif}",
+	"../../assets/images/before/*.{png,jpg,jpeg,webp,avif}",
 	{ eager: true },
 );
 
 const afterImages = import.meta.glob<{ default: ImageMetadata }>(
-	"../../assets/images/after/*.{svg,png,jpg,jpeg,webp,avif}",
+	"../../assets/images/after/*.{png,jpg,jpeg,webp,avif}",
 	{ eager: true },
 );
 

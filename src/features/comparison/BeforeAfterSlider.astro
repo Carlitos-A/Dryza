@@ -37,16 +37,15 @@ const {
 	class={`compare group relative ${className}`}
 	style="--pos: 50%;"
 	data-compare
-	data-touched="false"	
 >
 	<div
-		class="relative aspect-3/2 overflow-hidden rounded-4xl border border-white/10 bg-neutral-900 shadow-2xl shadow-neutral-950/60"
+		class="relative aspect-3/2 overflow-hidden border border-white/10 bg-neutral-900"
 	>
 		<input
 			type="range"
 			min="0"
 			max="100"
-			step="0.1"
+			step="1"
 			value="50"
 			class="compare-range"
 			aria-label={label}
@@ -57,13 +56,15 @@ const {
 		{/* Capa base: el resultado con Dryza, siempre completa. */}
 		<PanelImage
 			src={after}
+			widths={[400, 640, 840, 1280, 1536]}
+			sizes="(min-width: 1280px) 644px, (min-width: 1024px) 50vw, 94vw"
 			alt={afterAlt}
 			fit="cover"
 			class="absolute inset-0 z-0"
 		/>
 
 		<span
-			class="pointer-events-none absolute right-4 top-4 rounded-full border border-white/20 bg-neutral-950/55 px-3.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm sm:right-6 sm:top-6 sm:text-xs"
+			class="pointer-events-none absolute right-4 top-4 border border-white/20 bg-neutral-950/80 px-3.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white sm:right-6 sm:top-6 sm:text-xs"
 		>
 			{afterLabel}
 		</span>
@@ -73,13 +74,15 @@ const {
 		<div class="compare-clip absolute inset-0 z-10">
 			<PanelImage
 				src={before}
+				widths={[400, 640, 840, 1280, 1536]}
+				sizes="(min-width: 1280px) 644px, (min-width: 1024px) 50vw, 94vw"
 				alt={beforeAlt}
 				fit="cover"
 				class="absolute inset-0"
 			/>
 
 			<span
-				class="pointer-events-none absolute left-4 top-4 rounded-full border border-white/20 bg-neutral-950/55 px-3.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm sm:left-6 sm:top-6 sm:text-xs"
+				class="pointer-events-none absolute left-4 top-4 border border-white/20 bg-neutral-950/80 px-3.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-white sm:left-6 sm:top-6 sm:text-xs"
 			>
 				{beforeLabel}
 			</span>
@@ -89,8 +92,6 @@ const {
 			<span class="compare-line"></span>
 
 			<span class="compare-handle">
-				<span class="compare-pulse"></span>
-
 				<Icon
 					name="chevrons-horizontal"
 					class="relative size-6"
@@ -121,11 +122,6 @@ const {
 			);
 		};
 
-		// La animación que invita a arrastrar sólo tiene sentido hasta el primer uso.
-		const markTouched = () => {
-			root.dataset.touched = "true";
-		};
-
 		// En móvil los navegadores sólo mueven un <input type="range"> nativo si
 		// el arrastre empieza justo sobre el pulgar (aquí, de 2px). Para que todo
 		// el marco responda al dedo, el arrastre se gobierna con pointer events y
@@ -144,7 +140,6 @@ const {
 
 		range.addEventListener("pointerdown", (event) => {
 			dragging = true;
-			markTouched();
 			range.setPointerCapture(event.pointerId);
 			updateFromClientX(event.clientX);
 		});
@@ -160,7 +155,7 @@ const {
 		range.addEventListener("input", update);
 		range.addEventListener("pointerup", stopDragging);
 		range.addEventListener("pointercancel", stopDragging);
-		range.addEventListener("keydown", markTouched, { once: true });
+		range.addEventListener("lostpointercapture", stopDragging);
 
 		update();
 	});
@@ -274,32 +269,6 @@ const {
 		outline-offset: 6px;
 	}
 
-	/* Aro que late hasta que el usuario toca el comparador por primera vez. */
-	.compare-pulse {
-		position: absolute;
-		inset: 0;
-		border-radius: 9999px;
-		border: 2px solid var(--color-cta);
-		animation: compare-pulse 2s ease-out infinite;
-	}
-
-	.compare[data-touched="true"] .compare-pulse {
-		animation: none;
-		opacity: 0;
-	}
-
-	@keyframes compare-pulse {
-		0% {
-			opacity: 0.7;
-			transform: scale(1);
-		}
-		70%,
-		100% {
-			opacity: 0;
-			transform: scale(1.85);
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.compare-handle {
 			transition: none;
@@ -307,11 +276,6 @@ const {
 
 		.compare:hover .compare-handle {
 			transform: none;
-		}
-
-		.compare-pulse {
-			animation: none;
-			opacity: 0;
 		}
 	}
 </style>
