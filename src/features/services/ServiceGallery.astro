@@ -12,9 +12,12 @@ interface Props {
 const { photos, label } = Astro.props;
 const count = photos.length;
 const slides = await Promise.all(photos.map(async ({ src, alt }) => {
-	const width = Math.min(src.width, Math.round(2400 * src.width / Math.max(src.width, src.height)));
-	const full = await getImage({ src, width, format: "webp", quality: 88 });
-	return { src, alt, full: full.src };
+	const width = Math.min(src.width, Math.round(1920 * src.width / Math.max(src.width, src.height)));
+	const full = await getImage({
+		src, width, widths: [...[800, 1200, 1600].filter(w => w < width), width],
+		format: "webp", quality: 78,
+	});
+	return { src, alt, full: full.src, srcset: full.srcSet.attribute };
 }));
 const total = String(count).padStart(2, "0");
 const arrows = [{ step: -1, name: "Previous photo" }, { step: 1, name: "Next photo" }];
@@ -29,10 +32,10 @@ const arrows = [{ step: -1, name: "Previous photo" }, { step: 1, name: "Next pho
 		</div>
 
 		<div class="gallery-stage" data-swipe>
-			{slides.map(({ src, alt, full }, i) => (
+			{slides.map(({ src, alt, full, srcset }, i) => (
 				<a class="gallery-photo" data-position={i === 0 ? "current" : i === 1 ? "next" : i === count - 1 ? "previous" : "hidden"}
-					href={full} aria-label={`Enlarge photo ${i + 1} of ${count}. ${alt}`}>
-					<Image src={src} alt={alt} widths={[400, 640, 960, 1280]} format="webp" loading="lazy"
+					href={full} data-full-srcset={srcset} aria-label={`Enlarge photo ${i + 1} of ${count}. ${alt}`}>
+					<Image src={src} alt={alt} width={Math.min(src.width, 960)} widths={[400, 640, 720, 960, 1280]} format="webp" loading="lazy"
 						sizes="(min-width: 1280px) 660px, (min-width: 768px) 54vw, 87vw" draggable="false" />
 					<span class="zoom-icon" aria-hidden="true">
 						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">

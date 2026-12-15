@@ -8,10 +8,13 @@ interface Props {
 	alt: string;
 	class?: string;
 	/** How the transparent panel render fills its frame. */
+	widths?: number[];
+	sizes?: string;
+	loading?: "eager" | "lazy";
 	fit?: "cover" | "contain";
 }
 
-const { src, alt, class: className = "", fit = "cover" } = Astro.props;
+const { src, alt, widths, sizes, loading = "lazy", class: className = "", fit = "cover" } = Astro.props;
 const objectFit = fit === "contain" ? "object-contain" : "object-cover";
 const imageClass = `h-full w-full ${objectFit} ${className}`;
 // SVGs are vector and gain nothing from Astro's image optimization (which also
@@ -27,12 +30,13 @@ const isSvg = src?.format === "svg";
 				alt={alt}
 				width={src.width}
 				height={src.height}
-				loading="lazy"
+				loading={loading}
 				decoding="async"
 				class={imageClass}
 			/>
 		) : (
-			<Image src={src} alt={alt} class={imageClass} />
+			<Image src={src} alt={alt} class={imageClass} loading={loading}
+				widths={widths} sizes={sizes} format="webp" />
 		)
 	) : (
 		<div

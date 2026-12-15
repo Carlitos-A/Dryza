@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import PanelImage from "../../shared/ui/PanelImage.astro";
 import { getDesignBackground, getPanelImage, type PanelDesign } from "./designs";
 
@@ -19,14 +20,14 @@ const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padSta
 	class="relative isolate flex min-h-svh overflow-hidden bg-neutral-950 text-white"
 	aria-labelledby="design-title"
 >
-	{/* Imagen de ambiente de fondo, misma idea que el hero de la home:
-	    <img> plano porque el proyecto no usa Sharp (ver PanelImage). */}
 	<div class="absolute inset-0 -z-20" aria-hidden="true">
-		<img
-			src={background.src}
+		<Image
+			src={background}
 			alt=""
-			width={background.width}
-			height={background.height}
+			widths={background.format === "svg" ? undefined : [640, 960, 1440, background.width]}
+			sizes="100vw"
+			format={background.format === "svg" ? "svg" : "webp"}
+			quality={80}
 			loading="eager"
 			fetchpriority="high"
 			decoding="async"
@@ -84,7 +85,10 @@ const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padSta
 			<span aria-hidden="true" class="design-hero-glow" />
 			<PanelImage
 				src={panel}
-				alt={`Panel decorativo ${design.name}`}
+				widths={[400, 640, 800, 1152, 1344]}
+				sizes="(min-width: 1024px) 672px, (min-width: 640px) 576px, calc(100vw - 40px)"
+				loading="eager"
+				alt={`Decorative panel ${design.name}`}
 				fit="contain"
 				class="design-hero-art relative z-10 aspect-4/3 p-2 drop-shadow-[0_32px_48px_rgba(0,0,0,0.6)] sm:p-4"
 			/>

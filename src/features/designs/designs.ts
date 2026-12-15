@@ -79,10 +79,10 @@ export const designs: PanelDesign[] = [
 ];
 
 // Panel artwork is resolved from the filename (without extension) matching a
-// design's slug. Drop an SVG named after a slug (e.g. `aura.svg`) into
+// design's slug. Drop an image named after a slug (e.g. `aura.webp`) into
 // src/assets/images/panels/ and it replaces the placeholder — no code changes.
 const panelImages = import.meta.glob<{ default: ImageMetadata }>(
-	"../../assets/images/panels/*.svg",
+	"../../assets/images/panels/*.{webp,png,jpg,avif,svg}",
 	{ eager: true },
 );
 

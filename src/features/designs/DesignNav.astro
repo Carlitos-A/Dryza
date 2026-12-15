@@ -64,6 +64,8 @@ const links = [
 						>
 							<PanelImage
 								src={getPanelImage(design.slug)}
+								widths={[80, 160]}
+								sizes="80px"
 								alt=""
 								fit="contain"
 								class="aspect-4/3 transition-transform duration-500 group-hover:scale-105"
@@ -77,7 +79,7 @@ const links = [
 </nav>
 
 <script>
-	import "../../shared/ui/revealOnScroll";
+	import "../../shared/ui/enterOnScroll";
 </script>
 
 <style>

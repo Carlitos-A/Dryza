@@ -36,6 +36,8 @@ function initGallery(root: HTMLElement, signal: AbortSignal) {
 		enlarged.alt = preview.alt;
 		enlarged.width = preview.naturalWidth;
 		enlarged.height = preview.naturalHeight;
+		enlarged.sizes = "100vw";
+		enlarged.srcset = photo.dataset.fullSrcset ?? "";
 		enlarged.src = photo.href;
 	}
 
