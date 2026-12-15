@@ -1,0 +1,28 @@
+name: Performance
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm perf
+      - name: Collect mobile Lighthouse results
+        run: npx --yes @lhci/cli@0.17.0 collect
+      - name: Check median Lighthouse metrics
+        run: npx --yes @lhci/cli@0.17.0 assert
