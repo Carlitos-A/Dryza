@@ -47,8 +47,8 @@ const title = area.title.split(" to ");
 						<span>2:00</span> <small>h</small>
 					</div>
 					<ol>
-						{area.ranges.map(({ label }, i) => (
-							<li style={`--shade:var(--color-primary-${[500,400,300,200][i]})`}>
+						{area.ranges.map(({ label }) => (
+							<li>
 								<div><span></span></div>{label}
 							</li>
 						))}

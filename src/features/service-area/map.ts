@@ -88,7 +88,8 @@ export function createMap(CityMap: typeof import("maplibre-gl").Map, root: HTMLE
 		placeMarkers(plot, point => map.project(point), bands);
 	}
 
-	map.on("error", fail);
+	// A single unavailable background tile must not tear down the scroll sequence.
+	map.on("error", event => { if (!("tile" in event)) fail(); });
 	map.on("webglcontextlost", fail);
 	map.once("load", () => {
 		if (signal.aborted) return;
@@ -100,7 +101,6 @@ export function createMap(CityMap: typeof import("maplibre-gl").Map, root: HTMLE
 	signal.addEventListener("abort", () => {
 		map.remove();
 		panel.removeAttribute("data-ready");
-		placeMarkers(plot);
 	}, { once: true });
 	return { render, resize() { lastView = undefined; map.resize(); render(); } };
 }

@@ -1,3 +1,5 @@
+#how-it-works { background: #0a0a0c; }
+
 /* Measure the small viewport outside the pin, whose inline dimensions are cached. */
 .process-viewport {
 	position: absolute;
@@ -249,6 +251,7 @@
 		.arches { width: 185%; }
 		.pill { padding: 1.15rem 2rem; }
 		&[data-pinned] {
+			height: 100dvh;
 			.frame {
 				grid-template-columns: 100%;
 				grid-template-rows: auto minmax(0, 1fr) auto;

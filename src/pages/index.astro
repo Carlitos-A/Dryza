@@ -29,7 +29,7 @@ import PageClosing from "../features/home/PageClosing.astro";
   wide.addEventListener("change", loadDesktopMotion);
   loadDesktopMotion();
 
-  // Prepare the lower sections while the visitor is still reading Services.
+  // On phones, let About enter before preparing the long sequences at Services.
   // Direct links and restored scroll positions need their pin spacing immediately.
   const loadSections = async () => {
     const hash = location.hash;
@@ -46,7 +46,7 @@ import PageClosing from "../features/home/PageClosing.astro";
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       void loadSections();
-    }, { rootMargin: "0px 0px 600px" });
+    }, { rootMargin: matchMedia("(max-width: 759px)").matches ? "0px" : "0px 0px 600px" });
     for (const section of document.querySelectorAll("#services, #how-it-works, #reviews, #service-area, #estimate")) {
       observer.observe(section);
     }
@@ -54,11 +54,36 @@ import PageClosing from "../features/home/PageClosing.astro";
 </script>
 
 <style is:global>
-  /* Reserve the lower sections until their controllers can measure the real layout. */
+  /* Reserve the full mobile tracks before the deferred controllers arrive.
+     The reviews stay in normal flow so their height includes wrapped text. */
   .js #how-it-works:has(dryza-process:not(:defined)),
-  .js #reviews:has(dryza-testimonials:not(:defined)),
   .js #service-area:has(dryza-area:not(:defined)) {
     content-visibility: auto;
-    contain-intrinsic-block-size: auto 100svh;
+    contain-intrinsic-block-size: auto var(--track-height, 100svh);
+  }
+  @media (min-width: 760px) {
+    .js #reviews:has(dryza-testimonials:not(:defined)) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 100svh;
+    }
+  }
+  @media (max-width: 759px) and (min-height: 470px) and (prefers-reduced-motion: no-preference) {
+    /* Let the toolbar collapse without taking space from the scroll sequence. */
+    #how-it-works { --track-height: calc(100lvh + 275svh); }
+    #service-area { --track-height: calc(100lvh + 225svh); }
+    .js dryza-process:is(:not(:defined), :has(> [data-pinned])),
+    .js dryza-area:is(:not(:defined), :has(> [data-animated])) {
+      height: var(--track-height);
+    }
+    dryza-process > .process-stage[data-pinned],
+    dryza-area > .area-stage[data-animated] {
+      position: sticky;
+      top: 0;
+    }
+  }
+
+  /* A direct link can reach the map before its deferred module has loaded. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js dryza-area:not(:defined) .area-static { visibility: hidden; }
   }
 </style>

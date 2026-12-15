@@ -590,6 +590,26 @@ const slides = await Promise.all(
 		display: none;
 	}
 
+	/* Start the phone entrance on first paint, independently of the carousel. */
+	@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+		[data-title-line] {
+			animation: hero-title-in .85s cubic-bezier(.2,.75,.2,1) backwards;
+		}
+		.hero-display { animation-delay: .12s; }
+		.hero-description, .hero-actions, .hero-mobile-stages {
+			animation: hero-rise .65s cubic-bezier(.2,.75,.2,1) .28s backwards;
+		}
+		.hero-actions { animation-delay: .4s; }
+		.hero-mobile-stages { animation-delay: .52s; }
+	}
+
+	@keyframes hero-title-in {
+		from { transform: translateY(105%); }
+	}
+	@keyframes hero-rise {
+		from { opacity: 0; transform: translateY(20px); }
+	}
+
 	@media (max-width: 639px) {
 		@font-face {
 			font-family: "Barlow Condensed";

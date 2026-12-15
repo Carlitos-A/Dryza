@@ -55,12 +55,86 @@ try {
           await page.locator("[data-hero-tab]").nth(1).click();
         }
         await page.waitForSelector('[data-hero-tab][data-stage-key="drywall"][aria-current]', { state: "attached" });
+        if (mobile) {
+          const title = page.locator("[data-title-line]").first();
+          assert.notEqual(await title.evaluate(el => getComputedStyle(el).animationName), "none");
+          await page.locator("[data-who-visual]").evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+          await page.waitForFunction(() => {
+            const stack = document.querySelector("[data-who-visual]");
+            return getComputedStyle(stack).opacity === "1" && !stack.getAnimations({ subtree: true }).length;
+          });
+          const photo = page.locator("[data-who-card]").last();
+          await photo.tap();
+          assert.equal(await photo.getAttribute("data-open"), "");
+          await page.keyboard.press("Escape");
+          assert.equal(await photo.getAttribute("data-open"), null);
+        }
         await page.locator("#services").scrollIntoViewIfNeeded();
         await page.waitForSelector(".process-stage[data-pinned]");
-        await page.emulateMedia({ reducedMotion: "reduce" });
+        if (mobile) {
+          const cards = page.locator("#services .service-card");
+          assert.equal(await cards.locator(".previews img").count(), 0, "Touch previews should load on demand");
+          await cards.first().tap();
+          const previews = cards.first().locator(".previews img");
+          assert.equal(await previews.count(), 2);
+          await previews.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+          await page.waitForFunction(() => {
+            const card = document.querySelector(".service-card[data-open]");
+            if (!card) return false;
+            const cover = card.querySelector(".cover").getBoundingClientRect();
+            return cover.bottom <= card.getBoundingClientRect().top + 1
+              && [...card.querySelectorAll(".panel img, .copy h3, .copy p")]
+                .every(element => getComputedStyle(element).opacity === "1");
+          });
+          assert(await previews.evaluateAll(images => {
+            const card = images[0].closest(".service-card").getBoundingClientRect();
+            const [left, right] = images.map(image => image.getBoundingClientRect());
+            return left.right <= right.left && images.every(image => {
+              const box = image.getBoundingClientRect();
+              const style = getComputedStyle(image);
+              return box.width > 0 && box.height > 0 && box.top >= card.top - 1 && box.bottom <= card.bottom + 1
+                && style.visibility === "visible" && style.opacity === "1";
+            });
+          }), "First tap should reveal two photos side by side inside the card");
+          await cards.nth(1).tap();
+          assert.equal(await page.locator("[data-service-preview][data-open]").count(), 1);
+          assert.equal(await cards.nth(1).getAttribute("data-open"), "");
+          const scrollStage = (el, fraction) => {
+            const top = el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * fraction;
+            scrollTo({ top, behavior: "instant" });
+          };
+          await page.locator("#how-it-works").evaluate(scrollStage, .5);
+          await page.waitForFunction(() => document.querySelector(".scene:nth-child(2)[data-active]"));
+          assert(await page.locator(".process-stage").evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            return Math.abs(rect.top) <= 1 && rect.bottom >= innerHeight - 1;
+          }));
+          // Hold the map library until the one-hour mark to exercise the loading state offline.
+          const { promise, resolve } = Promise.withResolvers();
+          await page.route("**/maplibre-gl*.js", async route => {
+            await promise;
+            await route.fulfill({ contentType: "text/javascript", body: "" });
+          });
+          await page.locator("#service-area").evaluate(scrollStage, .417);
+          await page.waitForFunction(() => document.querySelector(".area-readout span").textContent === "1:00");
+          assert(await page.locator(".area-static").isHidden());
+          assert(await page.locator(".area-time li span").evaluateAll(bars =>
+            bars.length === 4 && bars.every((bar, i) => getComputedStyle(bar).backgroundColor !== "rgba(0, 0, 0, 0)"
+              && (i > 1 || bar.getBoundingClientRect().width >= bar.parentElement.clientWidth - 1))));
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          resolve();
+        } else {
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
         await page.locator("#service-area").scrollIntoViewIfNeeded();
         await page.locator(".area-static").evaluate(img => img.decode());
         assert.equal(await page.locator(".area-tiles canvas").count(), 0);
+        if (mobile) {
+          const card = page.locator("#services .service-card").first();
+          await card.tap();
+          await card.tap();
+          await page.waitForURL("**/services/metal-framing/");
+        }
       }
       if (route === "/disenos/") {
         const designs = page.locator('main a[href^="/disenos/"]');

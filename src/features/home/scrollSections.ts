@@ -2,6 +2,8 @@
 import "../how-it-works/process";
 import "../testimonials/testimonials";
 import "../service-area/motion";
-import { ScrollTrigger } from "../../shared/ui/scrollMotion";
+import { motionQueries, ScrollTrigger } from "../../shared/ui/scrollMotion";
 
-ScrollTrigger.refresh();
+// Only desktop pins insert spacers. A global refresh temporarily scrolls to
+// zero and interrupts a touch gesture when this module arrives mid-scroll.
+if (matchMedia(motionQueries.desktop).matches) ScrollTrigger.refresh();

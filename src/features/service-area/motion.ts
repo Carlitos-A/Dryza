@@ -1,11 +1,11 @@
-import { gsap, motionQueries, refreshScrollLayout, ScrollTrigger } from "../../shared/ui/scrollMotion";
+import { gsap, motionQueries, refreshScrollLayout, ScrollTrigger, stageScroll } from "../../shared/ui/scrollMotion";
 import area from "./area.json";
 import type { Camera, createMap } from "./map";
 import { placeMarkers } from "./markers";
 
 // Scroll distances are in viewport heights. Timeline durations are relative.
 const timing = {
-	desktopVh: 355, mobileVh: 225, scrub: .75, mobileScrub: .45,
+	desktopVh: 355, scrub: .75, mobileScrub: .45,
 	startZoom: 11.25, mobileZoom: 10, zoomOffset: 0,
 	intro: .3, step: 1, fade: .48, pop: .28, closing: 1.15,
 };
@@ -51,7 +51,7 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 				clearTimeout(timeout);
 			}, fail);
 		}).catch(fail);
-	}, { rootMargin: "100% 0px" });
+	}, { rootMargin: "1200px 0px" });
 	observer.observe(root);
 
 	function resize() {
@@ -105,8 +105,8 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 		update();
 
 		const trigger = ScrollTrigger.create({
-			trigger: stage, animation: tl, pin: true, start: "top top", anticipatePin: 1,
-			end: () => "+=" + stage.offsetHeight * (mobile ? timing.mobileVh : timing.desktopVh) / 100,
+			...stageScroll(stage, mobile, timing.desktopVh),
+			animation: tl,
 			scrub: mobile ? timing.mobileScrub : timing.scrub, invalidateOnRefresh: true,
 			// ScrollTrigger may restore a completed timeline without firing onUpdate.
 			onRefresh: update,
@@ -143,6 +143,7 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 		ScrollTrigger.removeEventListener("refresh", resize);
 		closing.removeAttribute("data-active");
 		stage.removeAttribute("data-animated");
+		if (root.isConnected) placeMarkers(plot);
 		readout.textContent = "2:00";
 	};
 }
@@ -155,7 +156,7 @@ class DryzaArea extends HTMLElement {
 		if (this.observer) return;
 		const plot = this.querySelector<HTMLElement>(".area-plot")!;
 		this.observer = new ResizeObserver(() => {
-			if (!plot.closest("[data-ready]")) placeMarkers(plot);
+			if (!plot.closest("[data-animated], [data-ready]")) placeMarkers(plot);
 		});
 		this.observer.observe(plot);
 		const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

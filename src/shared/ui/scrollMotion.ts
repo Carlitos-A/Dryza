@@ -11,6 +11,15 @@ export const motionQueries = {
 	short: "(max-height: 469px)",
 };
 
+// Mobile stages stick natively. Measure their stationary parent instead.
+export function stageScroll(stage: HTMLElement, mobile: boolean, desktopVh: number) {
+	if (mobile) return { trigger: stage.parentElement!, start: "top top", end: "bottom bottom" };
+	return {
+		trigger: stage, pin: true, anticipatePin: 1, start: "top top",
+		end: () => "+=" + stage.offsetHeight * desktopVh / 100,
+	};
+}
+
 let refreshFrame = 0;
 
 // Coalesce font and image events from adjacent sections into one layout pass.

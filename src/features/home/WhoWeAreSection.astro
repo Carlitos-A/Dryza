@@ -1,11 +1,26 @@
 ---
 import { Image } from "astro:assets";
-import { getHeroSlideImage, getServiceImages } from "../services/services";
+import Icon from "../../shared/ui/Icon.astro";
+import { getHeroSlideImage, getServiceImages, serviceHref, services } from "../services/services";
 import drywallImage from "../../assets/images/hero-slides/drywall.png";
 import detailsImage from "../../assets/images/hero-slides/details.png";
 
 const framingImage = getServiceImages("framing").find(photo => photo.filename === "1.jpg")?.src
 	?? getHeroSlideImage("framing");
+const photos = [
+	{
+		key: "framing", src: framingImage, position: "right-[1%] top-[1%] z-10 w-[66%]",
+		alt: "Metal stud wall beneath exposed ceiling framing",
+	},
+	{
+		key: "drywall", src: drywallImage, position: "left-0 top-[25%] z-20 w-[69%]",
+		alt: "Taped drywall joints in a room under construction",
+	},
+	{
+		key: "details", src: detailsImage, position: "bottom-[1%] right-[4%] z-30 w-[76%]",
+		alt: "Painted blue and yellow walls above a row of lockers",
+	},
+];
 ---
 
 <section
@@ -18,7 +33,7 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 	<div class="who-glow absolute -right-24 top-10 -z-10 size-80 rounded-full" aria-hidden="true"></div>
 
 	<div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 sm:px-8 sm:py-28 lg:grid-cols-[0.92fr_1.08fr] lg:gap-18 lg:px-12 lg:py-36">
-		<div class="relative z-10">
+		<div class="relative z-10" data-who-intro>
 			<div class="who-eyebrow flex items-center gap-4" data-who-copy>
 				<span class="text-[0.68rem] font-bold uppercase tracking-[0.32em] text-primary-300">[About]</span>
 				<span class="h-px w-10 bg-white/25"></span>
@@ -41,7 +56,7 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 				<p class="who-lead text-balance font-serif text-[clamp(1.65rem,3vw,2.35rem)] leading-[1.12] text-primary-300">
 					We turn structure into <span>finished spaces</span> with precision.
 				</p>
-				<p class="mt-5 max-w-lg text-base leading-7 text-white/30 sm:text-lg">
+				<p class="mt-5 max-w-lg text-base leading-7 text-white/70 sm:text-lg">
 					Dryza Panels LLC delivers quality from the first frame to the final detail — for residential, commercial and government projects throughout Georgia and South Carolina.
 				</p>
 			</div>
@@ -50,52 +65,32 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 
 		<div class="who-visual relative min-h-128 sm:min-h-[40rem] lg:min-h-[38rem]" data-who-visual>
 			<div class="who-photo-stack absolute inset-0" role="group" aria-label="Dryza project photos">
-				<div class="absolute right-[1%] top-[1%] z-10 w-[66%]" data-who-card>
-					<figure class="who-print who-print--drywall" data-who-print>
-						<Image
-							src={framingImage}
-							alt="Metal stud wall beneath exposed ceiling framing"
-							widths={[320, 480, 576, 768, 960, 1280]}
-							sizes="(min-width: 1024px) 34vw, 74vw"
-							format="webp"
-							loading="lazy"
-							class="who-print-image"
-						/>
-						<figcaption>02 <span>/</span> Drywall</figcaption>
-						<span class="who-reflection" aria-hidden="true"></span>
-					</figure>
-				</div>
-				<div class="absolute left-0 top-[25%] z-20 w-[69%]" data-who-card>
-					<figure class="who-print who-print--finishing" data-who-print>
-						<Image
-							src={drywallImage}
-							alt="Taped drywall joints in a room under construction"
-							widths={[320, 480, 576, 768, 960, 1280]}
-							sizes="(min-width: 1024px) 34vw, 74vw"
-							format="webp"
-							loading="lazy"
-							class="who-print-image"
-						/>
-						<figcaption>03 <span>/</span> Finishing</figcaption>
-						<span class="who-reflection" aria-hidden="true"></span>
-					</figure>
-				</div>
-				<div class="absolute bottom-[1%] right-[4%] z-30 w-[76%]" data-who-card>
-					<figure class="who-print who-print--framing" data-who-print>
-						<Image
-							src={detailsImage}
-							alt="Painted blue and yellow walls above a row of lockers"
-							widths={[320, 480, 576, 768, 960, 1280]}
-							sizes="(min-width: 1024px) 34vw, 74vw"
-							format="webp"
-							loading="lazy"
-							class="who-print-image"
-						/>
-						<span class="who-reflection" aria-hidden="true"></span>
-					</figure>
-				</div>
+				{photos.map(({ key, src, alt, position }, i) => {
+					const service = services.find(item => item.key === key)!;
+					return (
+						<a href={serviceHref(service)} class:list={["absolute", position]} data-who-card data-service-preview
+							aria-label={service.label} aria-describedby={`who-summary-${key}`}>
+							<figure class="who-print" data-who-print>
+								<Image
+									src={src}
+									alt={alt}
+									widths={[320, 480, 576, 768, 960, 1280]}
+									sizes="(min-width: 1024px) 34vw, 74vw"
+									format="webp"
+									loading="lazy"
+									class="who-print-image"
+								/>
+								<span class="who-reflection" aria-hidden="true"></span>
+								<figcaption>
+									<span class="who-caption">0{i + 1} <span>/</span> {service.label}</span>
+									<span class="who-summary" id={`who-summary-${key}`}>{service.summary}</span>
+									<Icon name="arrow-right" class="size-4" />
+								</figcaption>
+							</figure>
+						</a>
+					);
+				})}
 			</div>
-
 
 			<div class="who-tag absolute bottom-8 right-[-0.25rem] z-30 border border-white/15 bg-neutral-950/90 px-5 py-4 backdrop-blur-md sm:right-[-1.5rem]" data-who-tag>
 				<span class="block text-[0.58rem] font-bold uppercase tracking-[0.28em] text-primary-300">Our scope</span>
@@ -104,6 +99,67 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 		</div>
 	</div>
 </section>
+
+<script>
+	import { gsap } from "gsap";
+	import "../services/servicePreviews";
+
+	const section = document.querySelector<HTMLElement>("[data-who-section]");
+	if (section) {
+		gsap.matchMedia(section).add("(max-width: 759px) and (prefers-reduced-motion: no-preference)", () => {
+			const intro = section.querySelector("[data-who-intro]")!;
+			const visual = section.querySelector("[data-who-visual]")!;
+			// Start each entrance only when its part of the section is visible.
+			// Native keyframes avoid measuring the whole stack during the hero's first paint.
+			const animations: Animation[] = [];
+			function enter(el: Element, transform: string, duration: number, delay = 0) {
+				animations.push(el.animate(
+					[{ transform, opacity: 0 }, { transform: "none", opacity: 1 }],
+					{ duration, delay, easing: "cubic-bezier(.2,.75,.2,1)", fill: "backwards" },
+				));
+			}
+
+			function showCopy() {
+				enter(intro.querySelector(".who-eyebrow")!, "translateX(-24px)", 500);
+				intro.querySelectorAll(".who-title-line > span").forEach((line, i) =>
+					enter(line, "translateY(115%)", 850, 60 + i * 120));
+				intro.querySelectorAll("[data-who-copy] p").forEach((line, i) =>
+					enter(line, "translateY(28px)", 750, 320 + i * 120));
+			}
+
+			function showPhotos() {
+				const poses = ["translate(-22%, 160px) rotate(-19deg)", "translate(22%, 46px) rotate(16deg)", "translate(-10%, -82px) rotate(-11deg)"];
+				visual.querySelectorAll("[data-who-card]").forEach((photo, i) => {
+					enter(photo, poses[i] + " scale(.74)", 1050, i * 140);
+					animations.push(photo.querySelector(".who-reflection")!.animate(
+						[{ transform: "translateX(-100%)" }, { transform: "translateX(100%)" }],
+						{ duration: 800, delay: 320 + i * 130, easing: "ease-in-out" },
+					));
+				});
+				enter(visual.querySelector("[data-who-tag]")!, "translateY(30px) rotate(5deg)", 600, 750);
+			}
+
+			const observer = new IntersectionObserver(entries => {
+				for (const { target, isIntersecting } of entries) {
+					if (!isIntersecting) continue;
+					observer.unobserve(target);
+					target.removeAttribute("data-waiting");
+					if (target === intro) showCopy();
+					else showPhotos();
+				}
+			}, { rootMargin: "0px 0px -80px" });
+			for (const target of [intro, visual]) {
+				target.setAttribute("data-waiting", "");
+				observer.observe(target);
+			}
+			return () => {
+				observer.disconnect();
+				for (const target of [intro, visual]) target.removeAttribute("data-waiting");
+				for (const animation of animations) animation.cancel();
+			};
+		});
+	}
+</script>
 
 <style>
 	.who-section {
@@ -148,19 +204,19 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 		transform-origin: center;
 	}
 
-	.who-print--drywall {
+	[data-who-card]:nth-child(1) .who-print {
 		transform: rotate(8deg);
 		--float-time: 3.4s;
 		--float-phase: -0.6s;
 	}
 
-	.who-print--finishing {
+	[data-who-card]:nth-child(2) .who-print {
 		transform: rotate(-7deg);
 		--float-time: 3.9s;
 		--float-phase: -4.5s;
 	}
 
-	.who-print--framing {
+	[data-who-card]:nth-child(3) .who-print {
 		transform: rotate(3deg);
 		--float-time: 3s;
 		--float-phase: -1.8s;
@@ -198,8 +254,18 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 
 	.who-print figcaption {
 		position: absolute;
-		bottom: 0.58rem;
-		left: 0.65rem;
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		padding-inline: .65rem;
+		color: var(--color-neutral-900);
+		background: inherit;
+		transform: translateY(calc(100% - 2rem));
+	}
+
+	.who-caption {
+		line-height: 2rem;
 		color: rgba(26, 25, 24, 0.72);
 		font-size: 0.55rem;
 		font-weight: 700;
@@ -207,17 +273,38 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 		text-transform: uppercase;
 	}
 
-	.who-print figcaption span {
+	.who-caption span {
 		padding-inline: 0.25rem;
 		color: #ba1134;
 	}
 
-	.who-orbit::after {
-		content: "";
-		position: absolute;
-		inset: -0.45rem;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: 9999px;
+	.who-summary {
+		grid-area: 2 / 1 / 3 / -1;
+		font-size: clamp(.85rem, 2vw, 1rem);
+		line-height: 1.4;
+		padding-bottom: .8rem;
+	}
+
+	.who-tag { pointer-events: none; }
+	[data-who-card] { touch-action: manipulation; }
+	[data-who-card]:is([data-open], :focus-visible) { z-index: 40; }
+	[data-who-card]:is([data-open], :focus-visible) figcaption { transform: translateY(0); }
+	.who-visual:has([data-open], :focus-visible) .who-tag { visibility: hidden; }
+
+	@media (hover: hover) and (pointer: fine) {
+		[data-who-card]:hover { z-index: 40; }
+		[data-who-card]:hover figcaption { transform: translateY(0); }
+		.who-visual:has([data-who-card]:hover) .who-tag { visibility: hidden; }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.who-print figcaption { transition: transform .45s cubic-bezier(.22,1,.36,1); }
+	}
+
+	@media (max-width: 759px) {
+		[data-waiting]:not(:focus-within) { opacity: 0; }
+		.who-tag { backdrop-filter: none; }
+		.who-print { box-shadow: 0 12px 24px rgb(0 0 0 / .32); }
 	}
 
 	@media (max-width: 639px) {
@@ -230,9 +317,4 @@ const framingImage = getServiceImages("framing").find(photo => photo.filename ==
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.who-orbit {
-			animation: none;
-		}
-	}
 </style>

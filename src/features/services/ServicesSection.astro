@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import PanelPreview from "../designs/PanelPreview.astro";
+import Icon from "../../shared/ui/Icon.astro";
 import { getHeroSlideImage, getServiceImages, serviceHref, services } from "./services";
 
 interface Props {
@@ -28,18 +29,26 @@ const { title } = Astro.props;
 				return (
 					<a
 						href={serviceHref(service)}
+						data-service-preview
 						aria-label={label}
 						aria-describedby={`description-${key}`}
 						class="service-card relative block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
 					>
 						<div class="panel absolute inset-0">
 							<div class:list={["previews min-h-0 gap-0.5", previews.length === 2 && "grid-cols-2"]}>
-								{previews.map(image => (
-									<Image src={image} alt="" loading="lazy" width={400} height={400} fit="cover" class="h-full min-h-0 w-full object-cover" />
-								))}
+								<template data-previews>
+									{previews.map(image => (
+										<Image src={image} alt="" loading="lazy" width={400} height={400} fit="cover"
+											widths={[200, 300, 400]} sizes="(min-width: 1280px) 192px, (min-width: 1024px) 16vw, 24vw"
+											class="h-full min-h-0 w-full object-cover" />
+									))}
+								</template>
 							</div>
 							<div class="copy">
-								<h3 class="font-serif text-primary-300">{label}</h3>
+								<h3 class="font-serif text-primary-300">
+									{label}
+									<span class="details-link" aria-hidden="true"><Icon name="arrow-right" class="size-4" /></span>
+								</h3>
 								<p id={`description-${key}`} class="text-neutral-100">{summary}</p>
 							</div>
 						</div>
@@ -66,22 +75,7 @@ const { title } = Astro.props;
 
 <script>
 	import { gsap } from "gsap";
-
-	function cardTimeline(card: HTMLAnchorElement, reduced: boolean) {
-		const cover = card.querySelector(".cover");
-		const images = card.querySelectorAll(".panel img");
-		const copy = card.querySelectorAll("h3, p");
-		const tl = gsap.timeline({ paused: true, defaults: { overwrite: "auto" } });
-
-		if (reduced) {
-			return tl.to(cover, { autoAlpha: 0, duration: 0.2 }, 0)
-				.to([...images, ...copy], { autoAlpha: 1, duration: 0.2 }, 0);
-		}
-
-		return tl.to(cover, { yPercent: -100, duration: 0.6, ease: "power3.inOut" })
-			.fromTo(images, { y: 14 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.35, ease: "power2.out" }, "-=0.35")
-			.fromTo(copy, { y: 10 }, { y: 0, autoAlpha: 1, stagger: 0.06, duration: 0.28, ease: "power2.out" }, "-=0.32");
-	}
+	import { cardTimeline } from "./servicePreviews";
 
 	function bindCards(grid: HTMLElement, reduced: boolean) {
 		const controller = new AbortController();
@@ -136,10 +130,8 @@ const { title } = Astro.props;
 		grid-template-rows: minmax(0, 1fr) minmax(42%, auto);
 	}
 
-	.previews { display: none; }
-	@media (hover: hover) and (pointer: fine) {
-		.previews { display: grid; }
-	}
+	.previews { display: grid; grid-template-rows: minmax(0, 1fr); }
+	.details-link { display: none; }
 
 	.panel img, .panel h3, .panel p {
 		opacity: 0;
@@ -166,5 +158,24 @@ const { title } = Astro.props;
 	@container (width < 230px) {
 		.copy { padding: 5%; }
 		.copy p { line-height: 1.18; }
+	}
+
+	@media (hover: none), (pointer: coarse) {
+		.service-card {
+			touch-action: manipulation;
+			-webkit-tap-highlight-color: transparent;
+		}
+		.panel {
+			grid-template-rows: minmax(0, 1fr) auto;
+			background: var(--color-neutral-900);
+			pointer-events: none;
+		}
+		.copy h3 {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: .25rem;
+		}
+		.details-link { display: block; flex: none; color: white; }
 	}
 </style>

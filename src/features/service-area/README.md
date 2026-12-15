@@ -23,4 +23,4 @@ Each candidate uses a GeoNames reference point, a preferred label side and the p
 
 ## Motion
 
-In `motion.ts`, lower `desktopVh` or `mobileVh` for a shorter scroll. Increase `scrub` or `mobileScrub` for more smoothing. The relative durations of `intro`, four equal `step` intervals and `closing` divide that distance. `startZoom` and `mobileZoom` set the opening camera. The final view fits the bounds of the last polygon to the responsive plot in `area.css`.
+On phones, the stage sticks inside the track reserved by `#service-area` in `src/pages/index.astro`. Adjust the `svh` part of `--track-height` to change the mobile scroll distance. For desktop, adjust `desktopVh` in `motion.ts`. Increase `scrub` or `mobileScrub` for more smoothing. The relative durations of `intro`, four equal `step` intervals and `closing` divide that distance. `startZoom` and `mobileZoom` set the opening camera. The final view fits the bounds of the last polygon to the responsive plot in `area.css`.

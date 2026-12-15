@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, motionQueries, refreshScrollLayout } from "../../shared/ui/scrollMotion";
+import { gsap, ScrollTrigger, motionQueries, refreshScrollLayout, stageScroll } from "../../shared/ui/scrollMotion";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 
@@ -7,7 +7,6 @@ gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
 // Scene lengths are relative. Scroll distance controls playback speed.
 const timing = {
 	desktopVh: 450,
-	mobileVh: 275,
 	scrub: 0.8,
 	contact: 21,
 	estimate: 18,
@@ -53,7 +52,7 @@ function illustrate(mobile: boolean) {
 }
 
 function animate(root: HTMLElement, mobile: boolean) {
-	const { contact, estimate, wall, transition, closing, desktopVh, mobileVh, scrub } = timing;
+	const { contact, estimate, wall, transition, closing, desktopVh, scrub } = timing;
 	const durations = [contact, estimate, wall];
 	const scenes = Array.from(root.querySelectorAll<HTMLElement>(".scene"));
 	const endCard = root.querySelector<HTMLElement>(".closing")!;
@@ -123,9 +122,8 @@ function animate(root: HTMLElement, mobile: boolean) {
 	updateLinks();
 
 	const trigger = ScrollTrigger.create({
-		trigger: root, animation: tl, pin: true, start: "top top",
-		end: () => "+=" + root.offsetHeight * (mobile ? mobileVh : desktopVh) / 100,
-		scrub, anticipatePin: 1, refreshPriority: 1,
+		...stageScroll(root, mobile, desktopVh),
+		animation: tl, scrub, refreshPriority: 1,
 	});
 
 	// Keep both links in the native tab order. Focus reveals the corresponding frame.

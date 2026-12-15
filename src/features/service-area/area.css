@@ -62,7 +62,10 @@ dryza-area {
 	ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; margin-top: 1.05rem; }
 	li { white-space: nowrap; font-size: clamp(.78rem, 1.12vw, 1rem); font-weight: 500; color: var(--color-neutral-200); }
 	li div { height: .3rem; border-radius: 2px; margin-bottom: .5rem; background: #ffffff20; }
-	li span { display: block; height: 100%; border-radius: inherit; background: var(--shade); transform-origin: left; }
+	li span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary-500); transform-origin: left; }
+	li:nth-child(2) span { background: var(--color-primary-400); }
+	li:nth-child(3) span { background: var(--color-primary-300); }
+	li:nth-child(4) span { background: var(--color-primary-200); }
 	.area-figure {
 		grid-area: 1 / 2 / 4;
 		position: relative;
@@ -97,7 +100,12 @@ dryza-area {
 		aspect-ratio: var(--ratio);
 	}
 	.area-static { position: absolute; inset: 0; width: 100%; height: 100%; }
-	[data-ready] .area-static { display: none; }
+	/* The SVG depicts the full two-hour extent. While the first camera loads,
+	   show only Augusta at the center, keeping the static fallback intact. */
+	[data-animated] .area-static, [data-ready] .area-static { display: none; }
+	[data-animated] .area-map:not([data-ready]) [data-side=base] { top: 50%; left: 50%; }
+	/* Keep pins measurable for GSAP and the collision pass, even before tiles arrive. */
+	[data-animated] .area-map:not([data-ready]) .area-point:not([data-side=base]) .area-pin { visibility: hidden; }
 	[data-ready] .area-tiles { opacity: 1; }
 	[data-ready] .area-point { top: 0; left: 0; }
 	.area-point { position: absolute; top: var(--y); left: var(--x); width: 0; height: 0; }
@@ -169,13 +177,14 @@ dryza-area {
 		box-shadow: 0 1rem 3.5rem #b83c5f38, inset 0 1px 1px #fff3;
 	}
 	@media (prefers-reduced-motion: no-preference) {
+		.area-tiles { transition: opacity .32s ease-out; }
 		[data-animated] .area-closing:not([data-active]) .area-entrance { pointer-events: none; }
-		[data-in-view] [data-ready] [data-side=base] .area-pin::after, [data-in-view] [data-active] .cta::before {
+		[data-in-view] [data-side=base] .area-pin::after, [data-in-view] [data-active] .cta::before {
 			content: ""; position: absolute; inset: 0; border-radius: 100vw;
 			border: 2px solid var(--color-primary-300);
 			animation: process-pulse 2.4s ease-out infinite;
 		}
-		[data-in-view] [data-ready] [data-side=base] .area-pin::after {
+		[data-in-view] [data-side=base] .area-pin::after {
 			inset: -.68rem; border-color: var(--ink);
 			animation: area-pulse 2s ease-out infinite;
 		}
@@ -194,6 +203,11 @@ dryza-area {
 		.area-layout { padding-left: 4vw; grid-template-columns: 38% 1fr; }
 	}
 	@media (max-width: 759px) {
+		.area-stage[data-animated] {
+			min-height: 100dvh;
+			display: grid;
+			align-items: center;
+		}
 		.area-layout {
 			padding: calc(5rem + 1.3svh) 0 max(1.25rem, 3svh);
 			grid-template-columns: 100%;
