@@ -1,0 +1,37 @@
+---
+import Icon from "../../shared/ui/Icon.astro";
+
+const questions = [
+	{
+		question: "Can I hire Dryza for just one stage of a project?",
+		answer: "Yes. You can hire us for a single stage. If another crew has already started the drywall finishing, we’ll inspect their work before quoting. Correcting uneven or incomplete finishing can take more work than starting from unfinished drywall, which may increase the cost. We’ll explain any needed repairs in the estimate.",
+	},
+	{
+		question: "Can people stay in the home or building while you work?",
+		answer: "People can stay in other rooms, but the area where our crew is working should be clear of occupants. We always leave the work area clean when the job is done.",
+	},
+	{
+		question: "What happens if you find an unexpected problem during the job?",
+		answer: "We stop work and talk with you about what we found and any additional cost before continuing. This is also stated in our contracts.",
+	},
+	{
+		question: "Can you give me an estimate from photos?",
+		answer: "Photos help us understand the work you need, so please send them when you get in touch. In most cases, we also need to visit the site before preparing an estimate.",
+	},
+] as const;
+---
+
+<section class="detail-wrap detail-block questions" aria-labelledby="general-faq-title" data-enter>
+	<div>
+		<p class="detail-label">[General FAQ]</p>
+		<h2 id="general-faq-title">Good to <em>know.</em></h2>
+	</div>
+	<div>
+		{questions.map(({ question, answer }) => (
+			<details name="general-faq">
+				<summary>{question}<Icon name="chevron-down" class="size-5 shrink-0 text-primary-300" /></summary>
+				<p class="detail-body">{answer}</p>
+			</details>
+		))}
+	</div>
+</section>

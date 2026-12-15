@@ -2,8 +2,8 @@ import type { ImageMetadata } from "astro";
 import defaultImage from "../../assets/images/default/defaultImage.jpg";
 
 // key = carpeta de galería y nombre de portada. slug = segmento público de la URL.
-// REVISAR CON DRYZA: textos propuestos para los siete detalles (seo, benefit,
-// description, steps y faq). Confirmar el alcance antes de publicar.
+// REVISAR CON DRYZA: confirmar el alcance de los textos y metadatos antes de publicar,
+// en especial los proyectos que admiten reparación del contrapiso.
 export interface Service {
 	key: string;
 	slug: string;
@@ -11,12 +11,13 @@ export interface Service {
 	label: string;
 	imageAlt: string;
 	summary: string;
-	scope: string[];
+	title: string;
 	seo: string;
-	benefit: string;
-	description: string;
-	steps: [string, string][];
-	faq?: [string, string][];
+	heading: string;
+	intro: string;
+	subheading: string;
+	paragraphs: string[];
+	tip: string;
 	photoAlts?: Record<string, string>;
 	related: string[];
 }
@@ -28,21 +29,17 @@ export const services: Service[] = [
 		label: "Metal Framing",
 		imageAlt: "Metal stud framing installed inside a commercial space",
 		summary: "We frame walls, ceilings and soffits with metal or wood studs.",
-		scope: ["Interior layout", "Metal and wood stud walls", "Ceiling and soffit framing"],
 		slug: "metal-framing",
-		seo: "Plan interior metal framing in Augusta, GA with Dryza. Explore stud walls, ceiling frames and soffits for commercial and residential spaces.",
-		benefit: "A layout that fits the way you work.",
-		description: "Moving a doorway or dividing an open floor changes where everything else lands. We lay out walls and openings for homeowners and contractors so the drywall, trim and ceiling lines meet where you planned.",
-		steps: [
-			["Mark the layout", "We use the floor plan to mark wall lines, door openings and changes in ceiling height."],
-			["Build the frame", "We set the tracks and studs, then frame the openings and soffits in the plan."],
-			["Check the lines", "We check alignment at corners and openings before the walls are covered."],
+		title: "Interior Metal Stud Framing",
+		seo: "Plan metal stud framing for walls, doorways and soffits in Augusta, GA. See Dryza’s interior framing work and learn what to check before you divide a room.",
+		heading: "Framing for walls and openings.",
+		intro: "A new wall can give you a private office or turn part of an open room into a bedroom. We build the framework that sets the shape of those spaces for homeowners and contractors in the Augusta area.",
+		subheading: "Where should the doorway go?",
+		paragraphs: [
+			"Think about walking into the room with the door wide open. A few inches of wall beside the opening can make the difference between room for shelving and a door that swings into it.",
+			"We lay out the studs and tracks with the finished room in mind. That means allowing for the thickness of the drywall, the trim around each opening and the point where a partition meets a ceiling or soffit.",
 		],
-		faq: [
-			["Can you frame just one partition?", "Yes. Send a photo of the room and mark where the new wall should start and end. Mention any doors or openings you want to keep."],
-			["Do you work with wood studs too?", "Yes. We work with metal and wood studs. If your plans specify a material, include that page with your estimate request."],
-			["Does framing include drywall?", "Drywall installation and finishing are separate stages. Tell us which stages you need so we can include them in the estimate."],
-		],
+		tip: "Mark the door swing and any built-ins on your floor plan so we can see which dimensions matter most.",
 		photoAlts: {
 			"10.jpg": "Crew installing tall steel studs from a red scissor lift below a metal roof",
 			"9.jpg": "Two arched doorways framed in wood beneath a second story",
@@ -63,21 +60,17 @@ export const services: Service[] = [
 		label: "Drywall Installation",
 		imageAlt: "Drywall installed and taped in a commercial interior",
 		summary: "We install drywall and bathroom cement board.",
-		scope: ["Wall and ceiling sheetrock", "Drywall over CMU block", "Bathroom cement board"],
 		slug: "drywall-installation",
-		seo: "Dryza installs drywall on interior walls and ceilings in Augusta, GA. See sheetrock, block wall and bathroom cement board work and request an estimate.",
-		benefit: "From open studs to solid walls.",
-		description: "For a new room or a commercial build-out, the surface behind the board matters. We fit sheets to the framing or block wall and cut around openings so the finishing crew has clean joints to work with.",
-		steps: [
-			["Review the surfaces", "We identify framed walls, concrete block and bathroom areas that call for different boards."],
-			["Plan the sheets", "We lay out panel seams around doors, windows and fixtures."],
-			["Hang the board", "We fit and fasten the sheets, leaving the seams ready for tape and joint compound."],
+		title: "Drywall Installation for Walls & Ceilings",
+		seo: "Dryza installs drywall on framed walls, block walls and ceilings in Augusta, GA. Learn how board choice and seam placement affect the finished room.",
+		heading: "Drywall for new and existing walls.",
+		intro: "Whether you’re finishing a new room or renovating a storefront in Augusta, drywall gives the space a continuous surface for paint. We hang and fit the board around windows, doors and ceiling openings.",
+		subheading: "What’s behind the drywall?",
+		paragraphs: [
+			"An open stud wall gives us a clear view of where the edges of each sheet can land. On an existing concrete block wall, we also need to account for how far the new surface will come into the room.",
+			"The finish you have in mind matters, too. A painted hallway and a tiled bathroom wall may call for different materials. We install drywall as well as cement board for bathroom projects, and plan the joints around the openings in each room.",
 		],
-		faq: [
-			["Can you install drywall over block walls?", "Yes. We review the existing concrete masonry units (CMU) and how the new surface will meet nearby doors and trim."],
-			["What about bathroom walls?", "We install cement board in bathrooms. Share the planned tile areas and fixture locations so we can discuss the right backing for each wall."],
-			["Will the walls be ready to paint?", "Hanging the board leaves visible seams and fasteners. Ask for drywall finishing as well if you need the surface prepared for paint."],
-		],
+		tip: "For an estimate, tell us which walls and ceilings need board and where you plan to use tile.",
 		photoAlts: {
 			"12.jpg": "Drywall across a vaulted ceiling and two levels of walls beside tall windows",
 			"11.jpg": "Arched drywall opening with the steel studs still visible behind it",
@@ -100,21 +93,17 @@ export const services: Service[] = [
 		label: "Drywall Finishing",
 		imageAlt: "Taped and mudded drywall walls being prepared for finishing",
 		summary: "We tape, mud and sand drywall to a Level 4 or 5 finish.",
-		scope: ["Taping and mudding", "Level 4 and Level 5 finishes", "Sanding and paint preparation"],
 		slug: "drywall-finishing",
-		seo: "Explore Level 4 and Level 5 drywall finishing in Augusta, GA. Dryza tapes, muds and sands walls and ceilings to prepare them for paint.",
-		benefit: "Smooth walls, even in side light.",
-		description: "Light from a long window can pick out every joint in a wall. We help homeowners and project teams choose a finish for the room’s lighting and paint sheen, then blend seams and fasteners into the surrounding surface.",
-		steps: [
-			["Choose the finish", "We review the light, paint and wall texture with you to decide between Level 4 and Level 5."],
-			["Treat the joints", "We tape seams, cover fasteners and feather joint compound across the edges."],
-			["Prepare for paint", "We apply the specified finish and sand the surface, paying particular attention to corners and long walls."],
+		title: "Level 4 & Level 5 Drywall Finishing",
+		seo: "Compare Level 4 and Level 5 drywall finishing for your Augusta, GA project. Dryza tapes, coats and sands walls and ceilings with your lighting and paint in mind.",
+		heading: "The right drywall finish for your light.",
+		intro: "A wall can look smooth from the doorway and show every seam in the afternoon sun. We help homeowners and builders around Augusta choose a drywall finish for the light and paint in each room.",
+		subheading: "Level 4 or Level 5?",
+		paragraphs: [
+			"For a Level 4 finish, we tape the joints, cover fasteners and feather the edges of the joint compound into the board. It’s a common choice for rooms with flat paint and soft, even light.",
+			"Level 5 adds a thin skim coat across the entire surface. That helps even out the difference in texture between the paper and the finished joints, especially along a wall lit from the side or painted with a higher sheen.",
 		],
-		faq: [
-			["What’s the difference between Level 4 and Level 5?", "Level 4 treats joints, corners and fasteners. Level 5 adds a thin skim coat across the entire surface to help even out the texture."],
-			["When is a Level 5 finish worth considering?", "Consider it for walls with strong light from the side or a paint with a visible sheen. Both can make small changes in surface texture easier to see."],
-			["Can you finish drywall that’s already hung?", "Send photos of the seams, corners and fasteners. We can review what is in place and identify any preparation needed before taping."],
-		],
+		tip: "Look down the length of the wall with the lights on. Show us where shadows or seams catch your eye.",
 		photoAlts: {
 			"11.jpg": "Smooth white walls and ceiling above a half wall and two doorways",
 			"10.jpg": "Joint compound along the ceiling seams and around a pair of windows",
@@ -136,21 +125,17 @@ export const services: Service[] = [
 		label: "Painting & Details",
 		imageAlt: "Blue and yellow painted walls above rows of lockers",
 		summary: "We paint interiors, fit trim and touch up edges around fixtures.",
-		scope: ["Interior painting", "Trim and touch-ups", "Finishing around lighting and fixtures"],
 		slug: "painting-and-details",
-		seo: "Explore Dryza’s interior painting, trim installation and touch-ups in Augusta, GA. See how we finish edges around windows, lighting and fixtures.",
-		benefit: "Clean lines where surfaces meet.",
-		description: "After a remodel, the smallest gaps can draw the eye. We help homeowners and property managers bring walls, trim and fixtures together with even color and careful edges around openings.",
-		steps: [
-			["Walk the room", "We identify the walls, trim and areas around fixtures that need attention."],
-			["Prepare the edges", "We fit the trim and prepare the transitions between adjoining materials."],
-			["Paint and touch up", "We apply the selected color and check edges around windows, fixtures and corners."],
+		title: "Interior Painting & Trim",
+		seo: "Refresh a room in Augusta, GA with Dryza’s interior painting, trim and touch-ups. Learn when a small repair may need a full wall of fresh paint.",
+		heading: "Interior paint and trim that fit the room.",
+		intro: "A fresh coat of paint can make a patched area or an uneven edge stand out. We help Augusta homeowners and property managers bring repaired walls, window trim and door frames together after a renovation.",
+		subheading: "A touch-up or a full wall?",
+		paragraphs: [
+			"A small scuff may need only a touch-up if you have matching paint. On an older wall, the same color can dry to a different sheen and leave a spot you can see from across the room.",
+			"Painting from corner to corner gives the eye a natural break. We also fit trim and finish the edges around windows, fixtures and adjoining walls, where a change in color makes an uneven line especially noticeable.",
 		],
-		faq: [
-			["Can I request touch-ups after a repair?", "Yes. Show us the repaired area and the surrounding wall. If you have the original paint name and sheen, include those details."],
-			["Can you include trim with the painting?", "Yes. List the windows, doors or other openings where you need trim fitted or touched up."],
-			["Will new paint match an older wall?", "Existing paint can change with light and wear. A sample on the wall helps determine whether a small touch-up or repainting the full surface will blend better."],
-		],
+		tip: "Keep the paint label if you have it. The sheen can be just as useful as the color name.",
 		photoAlts: {
 			"9.jpg": "Deep blue and gold accent walls surrounding tall lobby windows",
 			"8.jpg": "White door casings and paneled closet doors along a painted hallway",
@@ -170,21 +155,17 @@ export const services: Service[] = [
 		label: "Remodeling & Repairs",
 		imageAlt: "Renovated kitchen with installed cabinets and countertop",
 		summary: "We repair damaged surfaces and remodel rooms.",
-		scope: ["Interior demolition and repair", "Damaged surface restoration", "Room updates"],
 		slug: "remodeling-and-repairs",
-		seo: "Plan interior remodeling and repairs with Dryza in Augusta, GA. Explore room updates, selective demolition and restoration of damaged surfaces.",
-		benefit: "Keep what works. Fix what doesn’t.",
-		description: "A damaged wall or an outdated room can call for very different amounts of work. We help owners decide what to keep, what to remove and how to tie the repaired area back into the rest of the space.",
-		steps: [
-			["Define the changes", "We walk through the room with you and identify the surfaces and features to keep."],
-			["Open and repair", "We remove the agreed sections and check the exposed areas for damage that could affect the work."],
-			["Bring it together", "We restore the surfaces and complete the room updates in the agreed scope."],
+		title: "Interior Remodeling & Drywall Repairs",
+		seo: "Planning a room update in Augusta, GA? Dryza handles interior remodeling, selective demolition and surface repairs around the features you want to keep.",
+		heading: "Room updates and surface repairs.",
+		intro: "You may like your kitchen layout and still need to repair a wall where cabinets came out. We help homeowners and property managers in the Augusta area decide how much of a room needs to change.",
+		subheading: "What can stay in place?",
+		paragraphs: [
+			"If the damage is limited to one area, a local repair may be enough. The challenge is often at the edges, where a patch meets an existing wall texture, a baseboard or a painted corner.",
+			"Moving an opening or removing a partition can leave gaps in the ceiling and floor as well. We plan selective demolition and repairs around those connections so you can see which adjoining surfaces will need work.",
 		],
-		faq: [
-			["Can you repair just part of a room?", "Yes. Send a close-up of the damage and a wider photo showing nearby corners, trim and flooring."],
-			["Can I keep my existing cabinets or flooring?", "Tell us what you want to preserve. We can review how the proposed changes meet those features before deciding what needs to come out."],
-			["What if you find more damage behind a wall?", "We’ll explain what we found and discuss how it affects the scope with you before expanding the repair."],
-		],
+		tip: "Send a close-up of the damage and a wider photo that shows the walls, floor and trim around it.",
 		photoAlts: {
 			"12.jpg": "Remodeled kitchen with white cabinets, a slatted island and a stainless steel hood",
 			"11.jpg": "Bathtub set between exposed wood studs during a bathroom renovation",
@@ -207,21 +188,17 @@ export const services: Service[] = [
 		label: "Flooring",
 		imageAlt: "Installer laying wood-look planks in a renovated room",
 		summary: "We remove and replace flooring during renovations.",
-		scope: ["Floor removal", "Subfloor repair on selected projects", "New flooring installation"],
 		slug: "flooring",
-		seo: "Explore flooring removal and installation in Augusta, GA with Dryza. See renovation photos and ask about subfloor repairs for your project.",
-		benefit: "A better fit from room to room.",
-		description: "Replacing a worn floor changes how doors, cabinets and adjoining rooms meet. We plan those transitions with homeowners and renovation teams, including any subfloor work identified for the project.",
-		steps: [
-			["Map the transitions", "We review the areas to replace and where the new floor will meet existing surfaces."],
-			["Prepare the base", "We remove the old flooring, check the exposed base and complete any agreed subfloor repairs."],
-			["Lay the floor", "We install the new flooring and fit the edges at doorways and adjoining rooms."],
+		title: "Flooring Removal & Installation",
+		seo: "Replacing floors in Augusta, GA? Explore Dryza’s flooring removal and installation work, including doorway transitions and subfloor repairs on selected projects.",
+		heading: "New flooring from room to room.",
+		intro: "Replacing a worn floor can change how a door swings or where a hallway meets a kitchen. We remove and install flooring for Augusta homeowners and renovation teams, paying close attention to those connections.",
+		subheading: "Where will the floor height change?",
+		paragraphs: [
+			"Different materials can sit at different heights, even when the rooms share a level base. The thickness of the new flooring matters most at thresholds, beneath doors and along cabinets that will stay in place.",
+			"A dip or soft spot under the old floor is worth pointing out early. The condition of the subfloor can affect how the new surface sits. We can discuss whether subfloor repair belongs in your project once the area is visible.",
 		],
-		faq: [
-			["Can you remove the existing floor?", "Yes. Include a photo of the current flooring and any adjoining surfaces you plan to keep."],
-			["Is subfloor repair included?", "Subfloor repair is available on selected projects. We need to review the affected area to determine what work belongs in your estimate."],
-			["Can I replace the flooring in one room?", "Yes. A photo taken from the doorway helps us see the transition to the next room and any change in floor height."],
-		],
+		tip: "If you’ve picked a floor, share the product details and a photo of each doorway where the old and new surfaces will meet.",
 		photoAlts: {
 			"10.jpg": "Installer fitting dark planks on a wood subfloor near a pair of windows",
 			"9.jpg": "Dark plank flooring continuing through an arched doorway",
@@ -242,21 +219,17 @@ export const services: Service[] = [
 		label: "Ceilings & Soffits",
 		imageAlt: "Installed drop ceiling in a finished interior",
 		summary: "We install acoustic ceilings, suspended grids and soffits.",
-		scope: ["Acoustical ceilings", "Suspended T-grid systems", "Soffits and cornices"],
 		slug: "ceilings-and-soffits",
-		seo: "Dryza installs acoustic ceilings, suspended T-grid systems, soffits and cornices in Augusta, GA. Explore project photos and request an estimate.",
-		benefit: "A ceiling that follows the room.",
-		description: "Offices, shops and renovated rooms often need to accommodate lighting and changes in height. We plan the grid or soffit around those features so the edges line up with the walls and openings below.",
-		steps: [
-			["Set the height", "We check the ceiling lines against windows, existing fixtures and changes in the room layout."],
-			["Build the support", "We lay out the suspended grid or frame the soffits to suit the plan."],
-			["Finish the perimeter", "We fit the panels or finish the soffit edges around walls, corners and fixture openings."],
+		title: "Acoustic Ceilings & Soffits",
+		seo: "Explore acoustic ceiling tiles, suspended grids and framed soffits for offices, shops and homes in Augusta, GA. See Dryza’s ceiling projects and plan your layout.",
+		heading: "Ceilings that fit the space above.",
+		intro: "In an office, shop or home, you may want to conceal ductwork and still keep most of the ceiling high. We install suspended ceilings and build soffits for interiors in and around Augusta.",
+		subheading: "A suspended grid or a soffit?",
+		paragraphs: [
+			"A suspended T-grid holds acoustic tiles below the structure overhead. Removable tiles make it easier to reach the space above, a useful feature in offices where equipment may need attention later.",
+			"A soffit lowers just one part of the ceiling. It can follow a run of cabinets or wrap a duct along a wall. We align the edges with windows, lighting and openings so the change in height feels intentional.",
 		],
-		faq: [
-			["What is a suspended T-grid ceiling?", "It’s a framework suspended below the structure above. Individual ceiling panels rest in the grid and can be lifted out for access."],
-			["How is a soffit different?", "A soffit lowers one portion of the ceiling, often along a wall or above cabinets. It can frame a change in height or conceal a duct."],
-			["Can the layout work around existing lights?", "Share a photo looking up at the ceiling and mark the lights you want to keep. We can review how their locations affect panel cuts and grid spacing."],
-		],
+		tip: "Tell us where you need access above the ceiling and which parts of the room you’d like to keep open.",
 		photoAlts: {
 			"10.jpg": "Vaulted wood ceiling with linear lights above curved soffits and columns",
 			"9.jpg": "Parallel light strips recessed into contrasting black and white ceiling sections",
