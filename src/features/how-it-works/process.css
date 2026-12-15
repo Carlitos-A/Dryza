@@ -194,18 +194,18 @@
 		.closing { top: var(--header); pointer-events: none; }
 		.closing[data-active] .cta { pointer-events: auto; }
 		.illustration { height: 100%; }
-		.scene[data-active] .wave { animation: process-ring 1.65s ease-in-out infinite; }
+		&[data-in-view] .scene[data-active] .wave { animation: process-ring 1.65s ease-in-out infinite; }
 		.wave:nth-child(2) { animation-delay: .17s; }
 		.wave:nth-child(3) { animation-delay: .34s; }
 		.pill, .pill svg { transition: transform .22s ease; }
-		.closing[data-active] .cta::before {
+		&[data-in-view] .closing[data-active] .cta::before {
 			content: "";
 			position: absolute;
 			inset: 0;
 			border: 2px solid var(--rose);
 			animation: process-pulse 2.4s ease-out infinite;
 		}
-		.closing[data-active] .pill::after {
+		&[data-in-view] .closing[data-active] .pill::after {
 			content: "";
 			position: absolute;
 			inset: 0;

@@ -32,6 +32,13 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 	const bands = frames.map(() => ({ opacity: still ? 1 : 0 }));
 	let map: ReturnType<typeof createMap> | undefined;
 	let timeout: number;
+	let visible = false;
+	const visibility = new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		stage.toggleAttribute("data-in-view", visible);
+		if (visible) map?.render();
+	});
+	visibility.observe(stage);
 	const fail = () => queueMicrotask(() => { if (!signal.aborted) fallback(); });
 	const observer = new IntersectionObserver(entries => {
 		if (!entries.some(e => e.isIntersecting)) return;
@@ -42,7 +49,6 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 			if (signal.aborted) return;
 			map = createMap(CityMap, root, mobile, camera, bands, signal, () => {
 				clearTimeout(timeout);
-				ScrollTrigger.refresh();
 			}, fail);
 		}).catch(fail);
 	}, { rootMargin: "100% 0px" });
@@ -67,7 +73,7 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 			const time = (minutes < 60 ? "00" : Math.floor(minutes / 60)) + ":" + String(minutes % 60).padStart(2, "0");
 			if (readout.textContent !== time) readout.textContent = time;
 			closing.toggleAttribute("data-active", tl.time() >= end + finish * .38);
-			map?.render();
+			if (visible) map?.render();
 		}
 
 		tl.from("h2 em", { color: getComputedStyle(stage).color, duration: step }, 0)
@@ -132,6 +138,8 @@ function setup(root: HTMLElement, mobile: boolean, still: boolean, fallback: () 
 		if (!map) root.querySelector(".area-tiles")!.replaceChildren();
 		clearTimeout(timeout);
 		observer.disconnect();
+		visibility.disconnect();
+		stage.removeAttribute("data-in-view");
 		ScrollTrigger.removeEventListener("refresh", resize);
 		closing.removeAttribute("data-active");
 		stage.removeAttribute("data-animated");
@@ -150,11 +158,13 @@ class DryzaArea extends HTMLElement {
 			if (!plot.closest("[data-ready]")) placeMarkers(plot);
 		});
 		this.observer.observe(plot);
-		if (!("WebGL2RenderingContext" in window)) return;
+		const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+		if (connection?.saveData || !("WebGL2RenderingContext" in window)) return;
 		const media = this.media = gsap.matchMedia(this);
 		media.add(motionQueries, ({ conditions }) => {
+			if (conditions?.reduced) return;
 			const tall = this.querySelector(".area-layout")!.clientHeight > window.innerHeight + 1;
-			return setup(this, !!conditions?.mobile, !!conditions?.reduced || !!conditions?.short || tall, () => {
+			return setup(this, !!conditions?.mobile, !!conditions?.short || tall, () => {
 				media.revert();
 				ScrollTrigger.refresh();
 			});

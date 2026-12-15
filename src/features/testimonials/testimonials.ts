@@ -16,7 +16,7 @@ class DryzaTestimonials extends HTMLElement {
 				for (const figure of figures) {
 					gsap.from(figure, {
 						opacity: .82, duration: .24,
-						scrollTrigger: { trigger: figure, start: "top bottom", once: true, invalidateOnRefresh: true },
+						scrollTrigger: { trigger: figure, start: "top bottom", once: true },
 					});
 				}
 				return;
@@ -32,7 +32,7 @@ class DryzaTestimonials extends HTMLElement {
 			if (parallax) {
 				gsap.fromTo(this.querySelector("h2"), { y: parallax }, {
 					y: -parallax, ease: "none",
-					scrollTrigger: { trigger: this, start: "top top", end: "bottom bottom", scrub, invalidateOnRefresh: true },
+					scrollTrigger: { trigger: this, start: "top top", end: "bottom bottom", scrub },
 				});
 			}
 
@@ -46,7 +46,7 @@ class DryzaTestimonials extends HTMLElement {
 						defaults: { ease: "sine.out" },
 						scrollTrigger: {
 							trigger: figure.parentElement, start: "top 98%", end: "bottom 10%",
-							scrub, invalidateOnRefresh: true,
+							scrub,
 						},
 					});
 					tl.fromTo(figure.querySelector("img"), { opacity: .35, scale: .9 }, { opacity: 1, scale: 1, duration: reveal }, 0)

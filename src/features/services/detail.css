@@ -209,3 +209,9 @@
 		.questions svg, .service-hero a { transition: none; }
 	}
 }
+
+/* Reserve offscreen blocks until the visitor approaches them. */
+.service-detail .detail-block:not(.overview) {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 32rem;
+}

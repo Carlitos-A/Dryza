@@ -170,16 +170,16 @@ dryza-area {
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		[data-animated] .area-closing:not([data-active]) .area-entrance { pointer-events: none; }
-		[data-ready] [data-side=base] .area-pin::after, [data-active] .cta::before {
+		[data-in-view] [data-ready] [data-side=base] .area-pin::after, [data-in-view] [data-active] .cta::before {
 			content: ""; position: absolute; inset: 0; border-radius: 100vw;
 			border: 2px solid var(--color-primary-300);
 			animation: process-pulse 2.4s ease-out infinite;
 		}
-		[data-ready] [data-side=base] .area-pin::after {
+		[data-in-view] [data-ready] [data-side=base] .area-pin::after {
 			inset: -.68rem; border-color: var(--ink);
 			animation: area-pulse 2s ease-out infinite;
 		}
-		[data-active] .pill::after {
+		[data-in-view] [data-active] .pill::after {
 			content: ""; position: absolute; inset: 0;
 			background: linear-gradient(110deg, transparent 32%, #fff5, transparent 68%);
 			animation: process-shine 3s ease-in-out infinite;

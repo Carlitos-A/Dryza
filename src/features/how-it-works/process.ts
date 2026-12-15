@@ -125,7 +125,7 @@ function animate(root: HTMLElement, mobile: boolean) {
 	const trigger = ScrollTrigger.create({
 		trigger: root, animation: tl, pin: true, start: "top top",
 		end: () => "+=" + root.offsetHeight * (mobile ? mobileVh : desktopVh) / 100,
-		scrub, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1,
+		scrub, anticipatePin: 1, refreshPriority: 1,
 	});
 
 	// Keep both links in the native tab order. Focus reveals the corresponding frame.
@@ -152,9 +152,15 @@ function animate(root: HTMLElement, mobile: boolean) {
 		button.addEventListener("pointerleave", () => { moveX(0); moveY(0); }, { signal });
 	}
 
+	const visibility = new IntersectionObserver(([entry]) => {
+		root.toggleAttribute("data-in-view", entry.isIntersecting);
+	});
+	visibility.observe(root);
 	refreshScrollLayout(root, signal, root.closest("dryza-process")?.querySelector(".process-viewport"));
 	return () => {
 		controller.abort();
+		visibility.disconnect();
+		root.removeAttribute("data-in-view");
 		root.removeAttribute("data-pinned");
 		cards.forEach(card => card.removeAttribute("data-active"));
 	};

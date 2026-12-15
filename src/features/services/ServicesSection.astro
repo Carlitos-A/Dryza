@@ -32,9 +32,9 @@ const { title } = Astro.props;
 						class="service-card relative block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
 					>
 						<div class="panel absolute inset-0">
-							<div class:list={["grid min-h-0 gap-0.5", previews.length === 2 && "grid-cols-2"]}>
+							<div class:list={["previews min-h-0 gap-0.5", previews.length === 2 && "grid-cols-2"]}>
 								{previews.map(image => (
-									<Image src={image} alt="" width={400} height={400} fit="cover" class="h-full min-h-0 w-full object-cover" />
+									<Image src={image} alt="" loading="lazy" width={400} height={400} fit="cover" class="h-full min-h-0 w-full object-cover" />
 								))}
 							</div>
 							<div class="copy">
@@ -132,6 +132,11 @@ const { title } = Astro.props;
 	.panel {
 		display: grid;
 		grid-template-rows: minmax(0, 1fr) minmax(42%, auto);
+	}
+
+	.previews { display: none; }
+	@media (hover: hover) and (pointer: fine) {
+		.previews { display: grid; }
 	}
 
 	.panel img, .panel h3, .panel p {

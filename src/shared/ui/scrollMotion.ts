@@ -23,17 +23,21 @@ export function refreshScrollLayout(root: HTMLElement, signal: AbortSignal, view
 		});
 	}
 
-	schedule();
-	document.fonts.ready.then(schedule);
+	// ScrollTrigger already refreshes on DOMContentLoaded, load and resize.
+	// Sized images reserve their space. Only late fonts or actual box changes
+	// need another pass through every pinned timeline.
 	document.fonts.addEventListener("loadingdone", schedule, { signal });
-	window.addEventListener("load", schedule, { once: true, signal });
-	for (const image of root.querySelectorAll("img")) {
+	for (const image of root.querySelectorAll("img:not([width]), img:not([height])")) {
 		if (!image.complete) image.addEventListener("load", schedule, { once: true, signal });
 	}
 	if (viewport) {
 		// A 100svh reference resizes on rotation or a new viewport width.
 		// Showing the mobile address bar leaves its dimensions alone.
-		const observer = new ResizeObserver(schedule);
+		let previous: DOMRectReadOnly | undefined;
+		const observer = new ResizeObserver(([{ contentRect }]) => {
+			if (previous && (previous.width !== contentRect.width || previous.height !== contentRect.height)) schedule();
+			previous = contentRect;
+		});
 		observer.observe(viewport);
 		signal.addEventListener("abort", () => observer.disconnect(), { once: true });
 	}

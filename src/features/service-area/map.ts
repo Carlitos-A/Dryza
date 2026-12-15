@@ -67,7 +67,7 @@ export function createMap(CityMap: typeof import("maplibre-gl").Map, root: HTMLE
 		container: panel.querySelector<HTMLElement>(".area-tiles")!,
 		style: style(mobile, fill, edge), center: [camera.lng, camera.lat], zoom: camera.zoom,
 		interactive: false, attributionControl: false, trackResize: false, renderWorldCopies: false,
-		fadeDuration: 0, pixelRatio: Math.min(devicePixelRatio, mobile ? 1.5 : 2),
+		fadeDuration: 0, pixelRatio: Math.min(devicePixelRatio, mobile ? 1.25 : 2),
 	});
 	let ready = false;
 	const painted: number[] = [];

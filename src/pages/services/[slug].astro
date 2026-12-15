@@ -131,19 +131,3 @@ const related = service.related
 		<PageClosing service={label} />
 	</main>
 </MainLayout>
-
-<script>
-	import { gsap, ScrollTrigger } from "../../shared/ui/scrollMotion";
-
-	gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-		for (const element of document.querySelectorAll("[data-enter]")) {
-			gsap.from(element, {
-				opacity: 0, y: 16, duration: 0.7, ease: "power2.out",
-				scrollTrigger: { trigger: element, start: "top 92%", once: true },
-			});
-		}
-	});
-	for (const item of document.querySelectorAll(".questions details")) {
-		item.addEventListener("toggle", () => ScrollTrigger.refresh());
-	}
-</script>

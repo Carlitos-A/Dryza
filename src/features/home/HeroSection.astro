@@ -17,21 +17,18 @@ const slides = await Promise.all(
 			mobilePhotos[`../../assets/images/hero-slides/mobile/${key}.jpg`] ??
 			desktop;
 		const maxWidth = Math.min(mobile.width, 1920);
-		const optimized = await getImage({
-			src: mobile,
-			widths: [
-				...[480, 768, 1080, 1440].filter((width) => width < maxWidth),
-				maxWidth,
-			],
-			format: "webp",
-			quality: 88,
-		});
+		const widths = [...[480, 768, 1080, 1440].filter(width => width < maxWidth), maxWidth];
+		const [avif, webp] = await Promise.all([
+			getImage({ src: mobile, widths, format: "avif", quality: 52 }),
+			getImage({ src: mobile, widths, format: "webp", quality: 80 }),
+		]);
 		// With object-fit: cover, the photo may be sized by the height of its mobile frame.
 		const coverWidth = Math.ceil((82 * mobile.width) / mobile.height);
 		return {
 			key,
 			desktop,
-			mobileSrcset: optimized.srcSet.attribute,
+			avif: avif.srcSet.attribute,
+			webp: webp.srcSet.attribute,
 			mobileSizes: `max(100vw, ${coverWidth}svh)`,
 		};
 	}),
@@ -45,32 +42,40 @@ const slides = await Promise.all(
 	data-hero
 >
 	<div class="hero-photos absolute inset-0 -z-20" aria-hidden="true">
-		{slides.map((slide, index) => (
-			<div
-				class="absolute inset-0"
-				data-hero-slide
-				data-service={slide.key}
-			>
-				<picture class="block h-full">
-					<source
-						media="(max-width: 639px)"
-						type="image/webp"
-						srcset={slide.mobileSrcset}
-						sizes={slide.mobileSizes}
-					/>
-					<Image
-						src={slide.desktop}
-						alt=""
-						widths={[768, 1280, 1600, 1874]}
-						sizes="100vw"
-						format="webp"
-						loading={index === 0 ? "eager" : "lazy"}
-						fetchpriority={index === 0 ? "high" : "auto"}
-						class="hero-bg h-full w-full object-cover"
-					/>
-				</picture>
-			</div>
-		))}
+		{slides.map((slide, index) => {
+			// Templates keep hidden pictures out of the browser's preload scanner.
+			const Frame = index === 0 ? "div" : "template";
+			return (
+				<div
+					class="absolute inset-0"
+					data-hero-slide
+					data-service={slide.key}
+				>
+					<Frame class="h-full">
+						<picture class="block h-full">
+							{(["avif", "webp"] as const).map(format => (
+								<source
+									media="(max-width: 639px)"
+									type={`image/${format}`}
+									srcset={slide[format]}
+									sizes={slide.mobileSizes}
+								/>
+							))}
+							<Image
+								src={slide.desktop}
+								alt=""
+								widths={[768, 1280, 1600, 1874]}
+								sizes="100vw"
+								format="webp"
+								loading="eager"
+								fetchpriority={index === 0 ? "high" : "auto"}
+								class="hero-bg h-full w-full object-cover"
+							/>
+						</picture>
+					</Frame>
+				</div>
+			);
+		})}
 	</div>
 
 	<div
@@ -213,9 +218,6 @@ const slides = await Promise.all(
 
 <script>
 	import { gsap } from "gsap";
-	import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-	gsap.registerPlugin(ScrollTrigger);
 
 	const hero = document.querySelector<HTMLElement>("[data-hero]");
 
@@ -235,6 +237,7 @@ const slides = await Promise.all(
 			{
 				motion: "(prefers-reduced-motion: no-preference)",
 				reduce: "(prefers-reduced-motion: reduce)",
+				wide: "(min-width: 640px)",
 			},
 			(ctx) => {
 				const reduce = ctx.conditions?.reduce;
@@ -242,10 +245,18 @@ const slides = await Promise.all(
 				const { signal } = ac;
 
 				let current = 0;
-				let inView = true;
+				let inView = false;
+				let requested = 0;
+				let revision = 0;
+				const prepare = (index: number) => {
+					const slide = slides[index];
+					const template = slide.querySelector("template");
+					if (template) template.replaceWith(template.content);
+					return slide.querySelector("img")!;
+				};
 				let transition: gsap.core.Timeline | undefined;
 				let labelTween: gsap.core.Timeline | undefined;
-				let progress: gsap.core.Tween | undefined;
+				let progress: gsap.core.Timeline | undefined;
 
 				// ── Helpers de UI ──────────────────────────────
 				const syncTabs = (index: number) =>
@@ -336,18 +347,32 @@ const slides = await Promise.all(
 						return;
 					}
 
-					progress = gsap.to(fills[current], {
-						scaleX: 1,
-						duration: SLIDE_TIME,
-						ease: "none",
-						onComplete: () => goTo(current + 1),
+					progress = gsap.timeline({
+						paused: document.hidden || !inView,
+						onComplete: () => { void goTo(current + 1); },
 					});
-					progress.paused(document.hidden || !inView);
+					progress.to(fills[current], { scaleX: 1, duration: SLIDE_TIME, ease: "none" })
+						.call(() => { prepare((current + 1) % slides.length); }, [], SLIDE_TIME - 1.5);
 				};
 
-				const goTo = (index: number) => {
-					const next = (index + slides.length) % slides.length;
+				const goTo = async (index: number) => {
+					const next = requested = (index + slides.length) % slides.length;
+					const ticket = ++revision;
+					progress?.kill();
 					if (next !== current) {
+						const image = prepare(next);
+						try {
+							await image.decode();
+						} catch {
+							// Keep the last good photo if a request fails or the viewport changes.
+							if (signal.aborted || ticket !== revision) return;
+							if (!image.naturalWidth) {
+								requested = current;
+								startProgress();
+								return;
+							}
+						}
+						if (signal.aborted || ticket !== revision) return;
 						show(next);
 						setLabel(next);
 						syncTabs(next);
@@ -361,12 +386,12 @@ const slides = await Promise.all(
 				);
 				one("[data-hero-previous]")?.addEventListener(
 					"click",
-					() => goTo(current - 1),
+					() => goTo(requested - 1),
 					{ signal },
 				);
 				one("[data-hero-next]")?.addEventListener(
 					"click",
-					() => goTo(current + 1),
+					() => goTo(requested + 1),
 					{ signal },
 				);
 
@@ -389,31 +414,14 @@ const slides = await Promise.all(
 					signal,
 				});
 
-				// Precarga el resto de fotos cuando la página terminó de cargar
-				window.addEventListener(
-					"load",
-					() =>
-						slides.forEach((s) =>
-							s
-								.querySelector("img")
-								?.setAttribute("loading", "eager"),
-						),
-					{ once: true, signal },
-				);
-
-				// Pausa el autoplay cuando el hero sale de pantalla
-				ScrollTrigger.create({
-					trigger: hero,
-					start: "top bottom",
-					end: "bottom top",
-					onToggle: (self) => {
-						inView = self.isActive;
-						progress?.paused(document.hidden || !inView);
-					},
+				const observer = new IntersectionObserver(([entry]) => {
+					inView = entry.isIntersecting;
+					progress?.paused(document.hidden || !inView);
 				});
+				observer.observe(hero);
 
 				// ── Entrada + scroll (solo con movimiento) ─────
-				if (!reduce) {
+				if (!reduce && ctx.conditions?.wide) {
 					const intro = (name: string) => `[data-intro="${name}"]`;
 					const lines = all("[data-eyebrow-line]");
 					gsap.set(lines, {
@@ -460,25 +468,18 @@ const slides = await Promise.all(
 					// Los elementos estaban ocultos por CSS para evitar el flash previo al JS.
 					// Los .from() ya aplicaron su estado inicial, así que es seguro mostrarlos.
 					gsap.set("[data-intro]", { visibility: "visible" });
-
-					// Salida suave al hacer scroll
-					gsap.to(".hero-copy", {
-						y: -60,
-						autoAlpha: 0,
-						ease: "none",
-						scrollTrigger: {
-							trigger: hero,
-							start: "top top",
-							end: "60% top",
-							scrub: 0.4,
-						},
-					});
 				}
 
-				selectFromHash();
 				startProgress();
+				selectFromHash();
 
-				return () => ac.abort();
+				return () => {
+					ac.abort();
+					observer.disconnect();
+					progress?.kill();
+					transition?.kill();
+					labelTween?.kill();
+				};
 			},
 		);
 	}
@@ -497,7 +498,7 @@ const slides = await Promise.all(
 		);
 	}
 	/* Oculta lo que GSAP va a animar, solo si hay JS y movimiento permitido */
-	@media (prefers-reduced-motion: no-preference) {
+	@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
 		:global(.js) [data-intro] {
 			visibility: hidden;
 		}

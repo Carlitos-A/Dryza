@@ -122,11 +122,10 @@ const initialChannel = channels[0];
 </section>
 
 <script>
-	import { gsap } from "../../shared/ui/scrollMotion";
+	import "../../shared/ui/enterOnScroll";
 
 	const section = document.querySelector<HTMLElement>("[data-page-closing]");
 	const message = section?.querySelector<HTMLTextAreaElement>("#closing-message");
-	const content = section?.querySelector<HTMLElement>("[data-closing-content]");
 
 	const selector = section?.querySelector("fieldset");
 	const send = section?.querySelector<HTMLAnchorElement>("[data-contact-send]");
@@ -163,18 +162,6 @@ const initialChannel = channels[0];
 			} catch {
 				status.textContent = "Copy your message above and paste it into your Instagram chat.";
 			}
-		});
-	}
-
-	if (section && content) {
-		gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-			gsap.from(content, {
-				opacity: 0,
-				y: 16,
-				duration: 0.7,
-				ease: "power2.out",
-				scrollTrigger: { trigger: section, start: "top 88%", once: true },
-			});
 		});
 	}
 </script>
